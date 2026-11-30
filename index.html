@@ -205,7 +205,8 @@ SOFTWARE.
 <li><a class="tile" href="simulations/titration/index.html" data-icon="titr"><span class="tile-title">Titration</span><span class="sr-only">. Add base drop by drop and stop at the first lasting pink.</span></a></li>
 <li><a class="tile" href="simulations/acid-base-strength/index.html" data-icon="acid"><span class="tile-title">Acid and Base Strength</span><span class="sr-only">. Dissolve a strong or weak acid or base and see how much ionizes.</span></a></li>
 <li><a class="tile" href="simulations/buffer/index.html" data-icon="buffer"><span class="tile-title">Buffers</span><span class="sr-only">. Add acid or base to water and to a buffer and compare how far the pH moves.</span></a></li>
-<li><a class="tile" href="simulations/nuclear-decay/index.html" data-icon="decay"><span class="tile-title">Nuclear Decay</span><span class="sr-only">. Fire alpha, beta, and gamma radiation from a nucleus and watch a sample fall by half.</span></a></li>
+<li><a class="tile" href="simulations/nuclear-decay/index.html" data-icon="decay"><span class="tile-title">Nuclear Decay</span><span class="sr-only">. See alpha, beta, and gamma decay as reactions and watch a sample fall by half.</span></a></li>
+<li><a class="tile" href="simulations/energy-diagram/index.html" data-icon="energy"><span class="tile-title">Reaction Energy Diagrams</span><span class="sr-only">. Shape an energy diagram and read activation energies and ΔH forward and in reverse.</span></a></li>
 </ul>
 </section>
 <section class="project-group reveal-item" id="for-fun" aria-labelledby="fun-title">
@@ -409,6 +410,15 @@ const ELECTRONS = [0, 1.05, -1.05].map((r, i) => [(i % 2 ? -1 : 1) * 46 * Math.c
 // Nuclear decay: a close-packed nucleus of seven, and an alpha particle of four leaving it.
 const NUCLEUS = [[-18, 8], ...[0, 1, 2, 3, 4, 5].map(k => [-18 + 18 * Math.cos(k * Math.PI / 3), 8 + 18 * Math.sin(k * Math.PI / 3)])];
 const ALPHA = [[26, -34], [37, -34], [26, -23], [37, -23]];
+// Energy diagram: a flat start, a cosine hump up to the transition state, down to a lower flat finish.
+const HUMP = c => {
+  c.moveTo(-48, 12); c.lineTo(-34, 12);
+  for (let t = 0; t <= 1.0001; t += .05) c.lineTo(-34 + 36 * t, 12 - 46 * (1 - Math.cos(Math.PI * t)) / 2);
+  for (let t = 0; t <= 1.0001; t += .05) c.lineTo(2 + 32 * t, -34 + 64 * (1 - Math.cos(Math.PI * t)) / 2);
+  c.lineTo(48, 30);
+};
+// The two atoms at each stop: [centre x, centre y, distance apart]. Apart, then nearly touching, then overlapping (bonded).
+const PAIRS = [[-40, -4, 15], [-2, 3, 11.5], [41, 14, 8]];
 const GAS = [[-19, 8], [9, 3], [21, 26], [-3, 23], [-21, 35], [8, 37]];
 // Patch notes: a parchment scroll rolled at both ends, closed with a wax seal.
 const SEAL = [20, 28];
@@ -554,6 +564,12 @@ const ICONS = {
     },
     tint(p) { [0, 2, 4, 6].forEach(i => D(p, ...NUCLEUS[i], 10)); [0, 3].forEach(i => D(p, ...ALPHA[i], 6.5)); },
     cut(p) { NUCLEUS.forEach(([x, y]) => shine(p, x, y, 6)); ALPHA.forEach(([x, y]) => shine(p, x, y, 3.5)); L(p, 3, 6, -10, 16, -20); L(p, 3, 12, -2, 20, -10); }
+  },
+  energy: { // a reaction energy diagram with the molecules along it: two atoms apart at the start, close together under
+    // the peak (the transition state), and bonded at the lower finish
+    body(p) { p.stroke(9, HUMP); PAIRS.forEach(([x, y, d]) => { D(p, x - d / 2, y, 5); D(p, x + d / 2, y, 5); }); },
+    tint(p) { PAIRS.forEach(([x, y, d]) => D(p, x + d / 2, y, 5)); },
+    cut(p) { D(p, 2, -34, 2.6); D(p, -34, 12, 2.6); D(p, 34, 30, 2.6); PAIRS.forEach(([x, y, d]) => { shine(p, x - d / 2, y, 2.8); shine(p, x + d / 2, y, 2.8); }); }
   },
   acid: { // just the letters
     body(p) { p.text('pH', '900 76px Fraunces, Georgia, serif', 0, 18); },
