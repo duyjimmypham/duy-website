@@ -178,8 +178,16 @@ button:focus-visible,a:focus-visible{outline:2px solid #3e63dd;outline-offset:2p
 .photo .needle{stroke-width:2.6}
 @media (max-width:900px){.sliders .card{flex-basis:calc(50% - 6px)}.stage{flex:none;flex-direction:column;align-items:center}.stage::after{display:none}.side{flex:none;min-width:0;align-self:stretch}.stage svg{width:100%;height:auto;max-height:70vh}}
 @media (max-width:560px){.sliders .card{flex-basis:100%}.equation{font-size:24px}.controls,.reactions{width:100%}.reactions button{flex:1 1 auto}}
+
+/* Breadcrumb, the same on every simulation. */
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 .55em;margin:0 0 8px;font-size:14px;line-height:1.3}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:4px}
+.crumbs a:hover{text-decoration-color:currentColor}
+.crumbs a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.crumbs [aria-hidden]{opacity:.5}
+.crumbs [aria-current]{font-weight:600}
 </style></head><body class="iso" data-theme="light"><main class="iso-page"><div class="page">
-  <nav class="site-nav" aria-label="Site navigation"><a href="../../index.html#teaching"><span aria-hidden="true">←</span> Home</a></nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../../#teaching">Home</a><span aria-hidden="true">/</span><a href="../">Simulations</a><span aria-hidden="true">/</span><span aria-current="page">Le Chatelier’s Principle</span></nav>
   <div class="card title"><h1>Le Chatelier's principle</h1><div class="controls"><div class="reactions" id="reactions" role="group" aria-label="Reaction"></div><button type="button" id="reset"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.3-3.2M4.5 2v3h3"/></svg>Reset</button></div></div>
   <div class="row">
     <div class="card"><span id="heat"></span></div>
