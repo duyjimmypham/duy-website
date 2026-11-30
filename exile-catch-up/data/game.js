@@ -26,5 +26,5 @@ EXILE.setGame({
   tagPrefixes: { skill: 'Skills', asc: 'Ascendancies', unique: 'Uniques', support: 'Supports' },
   // The league before this one: its cards are the catch-up pack for players who skipped it. null for none.
   pack: '3.29',
-  other: { label: 'PoE 2', href: 'poe2/index.html' },
+  other: { label: 'PoE 2', href: 'poe2/' },
 });
