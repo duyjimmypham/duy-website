@@ -35,12 +35,13 @@ button { font-family: var(--font); cursor: pointer; color: var(--ink) }
 .license { margin: 0; font-size: .8rem; color: var(--text2) }
 .license a { color: inherit }
 @media (max-width: 40rem) { .stage { height: 60vh } }
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }
 </style>
 </head>
 <body>
 <main>
   <div class="top">
-    <nav class="site-nav" aria-label="Site navigation"><a href="index.html"><span aria-hidden="true">←</span> All reactions</a></nav>
+    <nav class="site-nav" aria-label="Site navigation"><a href="./"><span aria-hidden="true">←</span> All reactions</a></nav>
     <h1 id="title"></h1>
     <div class="pager"><button class="btn" id="prev" type="button" aria-label="Previous reaction">‹</button><span id="pos"></span><button class="btn" id="next" type="button" aria-label="Next reaction">›</button></div>
   </div>
