@@ -16,6 +16,7 @@ a{color:inherit;text-underline-offset:4px}
 .layout{max-width:960px;margin:auto;padding:40px 24px 32px}
 .nav a,.label,.book{font:500 11px/1.5 var(--ui);letter-spacing:.105em;text-transform:uppercase}
 .nav a{text-decoration:none;color:var(--muted);transition:color .25s}.nav a:hover{color:var(--accent)}
+.nav{display:flex;align-items:center;gap:.6em;color:var(--muted)}.nav a{display:inline-flex;align-items:center;min-height:44px}.nav span{font:500 11px/1.5 var(--ui);letter-spacing:.105em;text-transform:uppercase}.nav [aria-current]{color:var(--ink)}
 header{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:center;padding:28px 0 36px}
 .label{margin:0 0 14px;color:var(--muted)}
 h1{font:500 clamp(40px,5.6vw,60px)/.98 var(--display);letter-spacing:-.045em;margin:0 0 20px;text-wrap:balance}
@@ -62,7 +63,7 @@ dt{font-weight:500}
 </head>
 <body>
 <div class="layout">
-<nav class="nav"><a href="index.html">← Home</a></nav>
+<nav class="nav" aria-label="Breadcrumb"><a href="./">Home</a><span aria-hidden="true">/</span><span aria-current="page">Tutoring</span></nav>
 <main>
 <header>
   <div>
@@ -98,7 +99,7 @@ dt{font-weight:500}
   <div>
     <h2 id="teach-title">How I teach</h2>
     <p>I tailor each session to you: your class, where you’re stuck, and how you learn. I also build interactive simulations, so if you’re a visual learner, you can see what the equations are describing. We use them in sessions too.</p>
-    <p><a href="index.html#teaching">Try the simulations</a></p>
+    <p><a href="simulations/">Try the simulations</a></p>
   </div>
   <canvas id="titration" width="400" height="200" aria-hidden="true"></canvas>
 </section>

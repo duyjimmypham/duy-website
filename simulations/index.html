@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemistry simulations — Duy Pham</title>
+<meta name="description" content="Free, interactive chemistry simulations for high school and college students.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Inter:wght@500&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#242624;--muted:#6d6f69;--line:#dedfd9;--accent:#31594d;--paper:#fafaf7;--display:"Cormorant Garamond",Georgia,serif;--body:"Source Serif 4",Georgia,serif;--ui:Inter,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.layout{max-width:760px;margin:auto;padding:40px 24px 48px}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 .6em;font:500 11px/1.5 var(--ui);letter-spacing:.105em;text-transform:uppercase;color:var(--muted)}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;transition:color .25s}
+.crumbs a:hover{color:var(--accent)}
+.crumbs [aria-current]{color:var(--ink)}
+h1{font:500 clamp(36px,5vw,52px)/1 var(--display);letter-spacing:-.04em;margin:20px 0 12px}
+.lede{margin:0 0 28px;color:var(--muted);max-width:52ch}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{border-bottom:1px solid var(--line)}
+li a{display:grid;gap:2px;padding:14px 0;color:inherit;text-decoration:none}
+.name{font:500 22px/1.25 var(--display);transition:color .25s}
+.blurb{color:var(--muted)}
+li a:hover .name{color:var(--accent)}
+footer{margin-top:28px;color:var(--muted);font-size:14px}
+footer a{color:inherit;text-underline-offset:4px}
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../#teaching">Home</a><span aria-hidden="true">/</span><span aria-current="page">Simulations</span></nav>
+<main>
+<h1>Chemistry simulations</h1>
+<p class="lede">Free and interactive, for high school and college chemistry. Each one runs in your browser, on a phone or a laptop.</p>
+<ul>
+<li><a href="build-an-atom/"><span class="name">Build an Atom</span><span class="blurb">Add particles to make elements, isotopes, and ions.</span></a></li>
+<li><a href="electron-configuration/"><span class="name">Electron Configuration</span><span class="blurb">Follow electrons into shells, subshells, and orbitals.</span></a></li>
+<li><a href="bond-models/"><span class="name">Covalent &amp; Ionic Bonds</span><span class="blurb">Follow electrons through bonding and ion formation.</span></a></li>
+<li><a href="molecular-shape-polarity/"><span class="name">Molecular Shape &amp; Polarity</span><span class="blurb">Turn molecules around and see how their dipoles add up.</span></a></li>
+<li><a href="ideal-gas-law/"><span class="name">Ideal Gas Law</span><span class="blurb">Explore pressure, volume, and temperature in a gas.</span></a></li>
+<li><a href="le-chatelier/"><span class="name">Le Chatelier’s Principle</span><span class="blurb">Stress an equilibrium and see which way it shifts.</span></a></li>
+<li><a href="titration/"><span class="name">Titration</span><span class="blurb">Add base drop by drop and stop at the first lasting pink.</span></a></li>
+<li><a href="acid-base-strength/"><span class="name">Acid and Base Strength</span><span class="blurb">Dissolve a strong or weak acid or base and see how much ionizes.</span></a></li>
+<li><a href="buffer/"><span class="name">Buffers</span><span class="blurb">Add acid or base to water and to a buffer and compare how far the pH moves.</span></a></li>
+<li><a href="nuclear-decay/"><span class="name">Nuclear Decay</span><span class="blurb">See alpha, beta, and gamma decay as reactions and watch a sample fall by half.</span></a></li>
+<li><a href="energy-diagram/"><span class="name">Reaction Energy Diagrams</span><span class="blurb">Shape an energy diagram and read activation energies and ΔH forward and in reverse.</span></a></li>
+</ul>
+</main>
+<footer><p>Shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p></footer>
+</div>
+</body>
+</html>
