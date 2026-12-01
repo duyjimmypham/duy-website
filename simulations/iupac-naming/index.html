@@ -12,7 +12,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;display:grid;place-items:start center;background:var(--paper);color:var(--ink);font:400 17px/1.35 var(--font)}
+body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:start center;background:var(--paper);color:var(--ink);font:400 17px/1.35 var(--font)}
 button,input{font:inherit;color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .app{width:min(100% - 32px,1240px);margin:16px 0 28px}
@@ -89,12 +89,13 @@ h1{margin:0 auto 0 0;align-self:center;font-size:20px;font-weight:700;letter-spa
 .license{margin:10px 0 0;text-align:right;font-size:13px}
 .license a{color:#555}
 
-/* Structure drawing */
-.bond{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;fill:none}
+/* Structure drawing in ChemDraw's ACS Document 1996 proportions (bond 14.4 pt, line 0.6 pt, Arial 10 pt labels,
+   double-bond spacing 18%, label margin 1.6 pt), scaled to 46 px per bond. Black on white; blue marks are teaching overlays. */
+.bond{stroke:#000;stroke-width:2.07;stroke-linecap:round;fill:none}
 .hl{stroke:var(--wash);stroke-width:15;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .hl-dot{fill:var(--wash)}
-.atom{font:400 19px var(--font);fill:var(--ink);dominant-baseline:central}
-.atom .sub{font-size:13px}
+.atom{font:400 30px Arial,Helvetica,"Liberation Sans",sans-serif;fill:#000;dominant-baseline:central}
+.atom .sub{font-size:22px}
 .loc{font:700 14px var(--font);fill:var(--blue);text-anchor:middle;dominant-baseline:central}
 .prio{fill:none;stroke:var(--blue);stroke-width:1.6;stroke-dasharray:3 3}
 
@@ -108,15 +109,25 @@ h1{margin:0 auto 0 0;align-self:center;font-size:20px;font-weight:700;letter-spa
   .card.picking .panel{order:-1;border-bottom:1px solid var(--ink)}
   .card.picking .stage{border-bottom:0}
   h1{font-size:17px;flex-basis:100%;order:3}
-  .tiers{gap:0 10px}
-  .tiers button{font-size:14px}
+  .tiers{flex-wrap:nowrap;overflow-x:auto;gap:0 16px;scrollbar-width:none;position:relative}
+  .tiers::-webkit-scrollbar{display:none}
+  .tiers li{flex:none}
+  .tiers button{font-size:14px;white-space:nowrap}
 }
+
+/* Breadcrumb, the same on every simulation. */
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 .55em;margin:0 0 8px;font-size:14px;line-height:1.3}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:4px}
+.crumbs a:hover{text-decoration-color:currentColor}
+.crumbs a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.crumbs [aria-hidden]{opacity:.5}
+.crumbs [aria-current]{font-weight:600}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="bar">
-    <nav class="site-nav" aria-label="Site navigation"><a href="../../index.html#teaching"><span aria-hidden="true">←</span> Home</a></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../#teaching">Home</a><span aria-hidden="true">/</span><a href="../">Simulations</a><span aria-hidden="true">/</span><span aria-current="page">Naming Organic Compounds</span></nav>
     <h1>Naming Organic Compounds</h1>
     <div class="session" role="group" aria-label="Answer mode">
       <button type="button" id="mode-choose" aria-pressed="true">Choose name</button>
@@ -859,6 +870,9 @@ h1{margin:0 auto 0 0;align-self:center;font-size:20px;font-weight:700;letter-spa
       }
     }
 
+    // Oxalic acid stays the PIN for HOOC–COOH (P-65.2.3); ethanedioic acid is accepted.
+    if (style.retained && principal === 'acid' && d.n === 2 && !d.ring && count === 2) return { text: 'oxalic acid', items };
+
     if (d.aromatic) {
       // Benzene parents (P-22.1.3, P-62.2.1.1.1, P-63.1.1.1, P-63.2.3, P-65.1.1.1, P-66.1.1.1, P-66.6.1.1).
       // Toluene and anisole are PINs only when nothing else is on the ring.
@@ -1084,14 +1098,16 @@ h1{margin:0 auto 0 0;align-self:center;font-size:20px;font-weight:700;letter-spa
       ? (principal ? `Parent: a benzene ring carrying the ${CLASS_NAME[principal]} group, which has the retained name ${AROMATIC_RETAINED[principal]}.` : 'Parent: a benzene ring (benzene).')
       : `Parent: ${best.ring ? 'a ring of' : 'a chain of'} ${best.n} carbon${best.n > 1 ? 's' : ''} (${best.ring ? 'cyclo' : ''}${STEM[best.n]}-).`;
     steps.push({ kind: 'parent', atoms: best.atoms, ring: best.ring, text: parentText, why: parentWhy });
+    const pins = best.pinPrefixes || [];
     const flips = cands.filter((c) => sameParent(c) && compare(best, c).r < 0);
     let numberWhy = null;
     if (flips.length) {
       const strongest = pick(flips, ORDER_2013);
       numberWhy = WHY[compare(best, strongest).rule]?.(best, strongest, info);
     }
+    // One group on a ring (benzamide, cyclohexanol): its carbon is C1 and the name needs no locant.
+    if (best.ring && !/\d/.test(text)) numberWhy = pins.length + best.principalLocs.length ? 'With only one group on the ring, its carbon is C1, so the name needs no locant.' : best.multiple.length && !best.aromatic ? 'The double bond’s carbons are C1 and C2, so the name needs no locant.' : 'Every ring carbon is the same, so no locant is needed.';
     steps.push({ kind: 'number', atoms: best.atoms, text: 'Number the parent.', why: numberWhy });
-    const pins = best.pinPrefixes || [];
     if (pins.length) steps.push({ kind: 'prefixes', text: `Substituents: ${pins.map((p) => `${p.name} at ${p.locant}`).join(', ')}.`, why: pins.length > 1 ? 'Prefixes are cited in alphabetical order; di-, tri- and sec-/tert- are ignored when alphabetizing.' : null });
     steps.push({ kind: 'name', text });
     return steps;
@@ -1191,17 +1207,61 @@ h1{margin:0 auto 0 0;align-self:center;font-size:20px;font-weight:700;letter-spa
     const bare = stripStereoText(result.text);
     if (!/\d/.test(bare)) {
       const m = bare.match(/(meth|eth|prop|but|pent|hex|hept|oct|non|dec)(?=(an|en|yn|ol|al|oic|amine|amide|oate))/);
-      if (m) for (const j of [STEM.indexOf(m[1]) - 1, STEM.indexOf(m[1]) + 1, STEM.indexOf(m[1]) + 2, STEM.indexOf(m[1]) + 3]) if (STEM[j] && (j > 2 || !/cyclo/.test(bare))) plain.push(bare.replace(m[0], STEM[j]));
+      // Swap the parent's stem where it was found (an earlier "eth" may sit inside "methoxy"), and
+      // never make methene or methyne, which cannot exist.
+      // A longer parent can need locants the short one did not (propene, but-1-ene); skip the
+      // swaps that would leave a name ambiguous, such as phenylethanol.
+      const resize = (j) => {
+        let head = bare.slice(0, m.index), tail = bare.slice(m.index + m[1].length);
+        if (j === 1 && /di/.test(tail)) return null; // no methanedioic acid
+        if (/cyclo$/.test(head)) return head + STEM[j] + tail;
+        const cPrefix = head && !/^N/.test(head);
+        const group = /^an(ol|amine)$/.test(tail), unsat = /^(ene|yne)$/.test(tail);
+        if (cPrefix && group && j >= 2) return `${j}-${head}${STEM[j]}${tail.replace(/^an/, 'an-1-')}`; // 2-phenylethan-1-ol
+        if (cPrefix && (group || unsat || (!/^ane$/.test(tail) && j >= 2))) return null;
+        if (cPrefix && j >= 3) head = '1-' + head;
+        if (group && j >= 3) tail = tail.replace(/^an/, 'an-1-');
+        if (unsat && j >= 4) tail = '-1-' + tail;
+        return head + STEM[j] + tail;
+      };
+      if (m) for (const j of [STEM.indexOf(m[1]) - 1, STEM.indexOf(m[1]) + 1, STEM.indexOf(m[1]) + 2, STEM.indexOf(m[1]) + 3]) if (STEM[j] && (j > 2 || !/cyclo/.test(bare)) && !(j === 1 && /^(en|yn)/.test(m[2]))) { const t = resize(j); if (t) plain.push(t); }
       for (const [a, b] of [['ane', 'ene'], ['ene', 'ane'], ['ene', 'yne'], ['yne', 'ene']]) if (bare.endsWith(a) && !/meth[aey]ne$|benzene$/.test(bare)) plain.push(bare.slice(0, -3) + b);
       const ending = bare.match(/an(ol|al|amine|amide)$/);
       if (ending) for (const e of { ol: ['al'], al: ['ol'], amine: ['amide'], amide: ['amine'] }[ending[1]]) plain.push(bare.slice(0, -ending[1].length) + e);
     } else {
       // Suffix swaps that keep every locant valid, so each is the right name of another compound.
       const SWAP = [['oic acid', 'al'], ['al', 'oic acid'], ['amide', 'oic acid'], ['one', 'ol'], ['ol', 'amine'], ['amine', 'ol'], ['ene', 'yne'], ['yne', 'ene']];
-      for (const [a, b] of SWAP) if (bare.endsWith(a) && !/benzene$|phenol$|aniline$|toluene$|anisole$|en-[\d,]+-(di|tri)?yne$/.test(bare)) { plain.push(bare.slice(0, -a.length) + b); break; }
+      const best = result.best;
+      const prefixAt = (k) => (best.prefixes || []).some((x) => x.locant === k) || best.principalLocs.includes(k);
+      // A triple bond leaves no room for a substituent on an inner carbon, and cannot share a carbon
+      // with another multiple bond.
+      const yneFits = () => !best.ring && best.ene.every((k) => (k === 1 || !prefixAt(k)) && (k + 1 === best.n || !prefixAt(k + 1)) &&
+        [...best.ene, ...best.yne].every((o) => o === k || Math.abs(o - k) > 1));
+      const nAmine = /(^|[\d,-])N[,-]/.test(bare);
+      for (const [a, b] of SWAP) {
+        if (!bare.endsWith(a) || /benzene$|phenol$|aniline$|toluene$|anisole$|en-[\d,]+-(di|tri)?yne$/.test(bare)) continue;
+        // N-methyl only makes sense on an amine or an amide; a triple bond must fit where the double bond was.
+        if (!((nAmine && !/am(ine|ide)$/.test(b)) || (b === 'yne' && !yneFits()))) plain.push(bare.slice(0, -a.length) + b);
+        break;
+      }
       const m = bare.match(/(meth|eth|prop|but|pent|hex|hept|oct|non)(?=(an|en|yn|a-|e-|-))(?!.*(meth|eth|prop|but|pent|hex|hept|oct|non)(an|en|yn|a-|e-|-))/);
-      if (m && !/cyclo$/.test(bare.slice(0, m.index))) plain.push(bare.slice(0, m.index) + STEM[STEM.indexOf(m[1]) + 1] + bare.slice(m.index + m[1].length));
+      if (m && !/cyclo$/.test(bare.slice(0, m.index))) {
+        // One, two or (when every locant still fits) one fewer carbon in the parent.
+        const at = STEM.indexOf(m[1]);
+        const fits = (n) => {
+          const multi = [...best.ene, ...best.yne];
+          const terminal = TERMINAL.has(info.principal);
+          if (multi.some((k) => k >= n) || (best.prefixes || []).some((x) => typeof x.locant === 'number' && x.locant > n - (terminal && best.principalLocs.length > 1 ? 1 : 0))) return false;
+          if (info.principal === 'ketone' && best.principalLocs.some((k) => k >= n)) return false;
+          return terminal || best.principalLocs.every((k) => k <= n);
+        };
+        for (const j of [at + 1, at + 2, at - 1]) if (STEM[j] && j >= 1 && (j > at || fits(j))) plain.push(bare.slice(0, m.index) + STEM[j] + bare.slice(m.index + m[1].length));
+      }
     }
+    // Use the retained names the answers use, so ethanamide and acetamide are never both offered.
+    for (let i = 0; i < plain.length; i++) if (plain[i] === 'ethanedioic acid') plain[i] = 'oxalic acid';
+    const RET = { methanoic: 'formic', ethanoic: 'acetic', methanal: 'formaldehyde', ethanal: 'acetaldehyde', methanamide: 'formamide', ethanamide: 'acetamide', methanoate: 'formate', ethanoate: 'acetate' };
+    for (let i = 0; i < plain.length; i++) plain[i] = plain[i].replace(/(^|N-[a-z]+yl|yl )((?:meth|eth)an(?:oic|al|amide|oate))(?= acid$|$)/, (all, pre, w) => pre + RET[w]);
     const order = [stereoWrong, rival.slice(0, 2), shuffled, near, rival.slice(2), swaps(bare), plain];
     for (const list of order) for (const t of list) offer(t);
     // Shuffle lightly so the classic mistake is not always first.
@@ -1221,6 +1281,7 @@ h1{margin:0 auto 0 0;align-self:center;font-size:20px;font-weight:700;letter-spa
     'formic acid': ['acetic acid', 'formaldehyde', 'methanol'], 'acetic acid': ['formic acid', 'acetaldehyde', 'ethanol'],
     formaldehyde: ['acetaldehyde', 'formic acid', 'methanol'], acetaldehyde: ['formaldehyde', 'acetic acid', 'ethanol'],
     formamide: ['acetamide', 'formic acid', 'methanamine'], acetamide: ['formamide', 'acetic acid', 'ethanamine'],
+    'oxalic acid': ['propanedioic acid', 'acetic acid', 'ethane-1,2-diol'],
     acetate: ['formate', 'propanoate'], formate: ['acetate', 'propanoate'], benzoate: ['acetate', 'formate'],
   };
   function swaps(text) {
@@ -1233,7 +1294,10 @@ h1{margin:0 auto 0 0;align-self:center;font-size:20px;font-weight:700;letter-spa
     for (const [word, list] of Object.entries(MIX_UP)) {
       if (!text.endsWith(word)) continue;
       const head = text.slice(0, -word.length);
-      for (const w of list) if (!head || !/cyclo|toluene/.test(w) || (word === 'benzene' && /^[a-z-]+yl$/.test(head) && w === 'cyclohexane')) out.push(head + w);
+      for (const w of list) {
+        if (/(^|[\d,-])N[,-]/.test(head) && !/am(ine|ide)$/.test(w)) continue; // N-methylformic acid is not a compound
+        if (!head || !/cyclo|toluene/.test(w) || (word === 'benzene' && /^[a-z-]+yl$/.test(head) && w === 'cyclohexane')) out.push(head + w);
+      }
       break;
     }
     return out;
@@ -1956,6 +2020,11 @@ h1{margin:0 auto 0 0;align-self:center;font-size:20px;font-weight:700;letter-spa
   const $ = (id) => document.getElementById(id);
   const NS = 'http://www.w3.org/2000/svg';
   const S = 46; // pixels per bond
+  // ACS Document 1996, as fractions of the bond length: label size 10/14.4, margin 1.6/14.4, double-bond spacing 18%.
+  const ACS = { font: 30 / S, margin: 0.09, dbl: 0.18 };
+  const FS = S * ACS.font;
+  // Arial advance widths (em) of the element letters, to centre each symbol on its atom and clip bonds at its edge.
+  const GLYPH = { C: 0.722, N: 0.722, O: 0.778, F: 0.611, I: 0.278, Cl: 0.944, Br: 0.945, H: 0.722 };
   const KEY = 'iupac-naming-progress';
 
   let progress = {};
@@ -1979,6 +2048,11 @@ h1{margin:0 auto 0 0;align-self:center;font-size:20px;font-weight:700;letter-spa
       b.addEventListener('click', () => { state.tier = t.id; state.seen = []; try { localStorage.setItem(KEY + '-tier', t.id); } catch (e) { /* ignore */ } drawTiers(); next(); });
       li.append(b); list.append(li);
     });
+    // On phones the tiers sit in one scrolling row: keep the current one in view.
+    if (list.scrollWidth > list.clientWidth) {
+      const cur = list.querySelector('[aria-current=true]').parentElement;
+      list.scrollLeft = Math.max(0, cur.offsetLeft - (list.clientWidth - cur.offsetWidth) / 2);
+    }
   }
 
   // ---------------------------------------------------------------------------- structure ---
@@ -2077,9 +2151,18 @@ h1{margin:0 auto 0 0;align-self:center;font-size:20px;font-weight:700;letter-spa
     const P = mol.atoms.map((a) => ({ x: a.x * S, y: a.y * S }));
     // Heteroatoms always get a label; a carbon only when it stands alone (CH₄, H₃C–OH) or is a
     // formyl carbon with no carbon neighbour (HCOOH, HCHO).
-    const labelled = mol.atoms.map((a, i) => a.el !== 'C' || carbons === 1 || (adj[i].every((j) => mol.atoms[j].el !== 'C') && mol.bonds.some((b) => b.order === 2 && (b.a === i || b.b === i))));
-    const xs = P.map((p) => p.x), ys = P.map((p) => p.y);
-    const pad = 40;
+    // A lone saturated carbon with two or more bonds is a plain vertex (CH2Cl2 as Cl–C–Cl), as ChemDraw draws it.
+    const labelled = mol.atoms.map((a, i) => a.el !== 'C' || (carbons === 1 && adj[i].length <= 1));
+    // A formyl carbon between heteroatoms (HCOOH, HCONH2, HCOOCH3) is a vertex with its H drawn on a bond, as ChemDraw does.
+    const formylH = mol.atoms.map((a, i) => {
+      if (a.el !== 'C' || labelled[i] || adj[i].length !== 2 || !adj[i].every((j) => mol.atoms[j].el !== 'C') || !mol.bonds.some((b) => b.order === 2 && (b.a === i || b.b === i))) return null;
+      const [j, k] = adj[i];
+      let dx = 2 * P[i].x - P[j].x - P[k].x, dy = 2 * P[i].y - P[j].y - P[k].y;
+      const d = Math.hypot(dx, dy) || 1;
+      return { dx: dx / d, dy: dy / d, x: P[i].x + (dx / d) * S, y: P[i].y + (dy / d) * S };
+    });
+    const xs = [...P, ...formylH.filter(Boolean)].map((p) => p.x), ys = [...P, ...formylH.filter(Boolean)].map((p) => p.y);
+    const pad = 48;
     const minX = Math.min(...xs) - pad, maxX = Math.max(...xs) + pad, minY = Math.min(...ys) - pad, maxY = Math.max(...ys) + pad;
     const w = Math.max(maxX - minX, 220), h = Math.max(maxY - minY, 150);
     svg.setAttribute('viewBox', `${(minX + maxX) / 2 - w / 2} ${(minY + maxY) / 2 - h / 2} ${w} ${h}`);
@@ -2090,7 +2173,7 @@ h1{margin:0 auto 0 0;align-self:center;font-size:20px;font-weight:700;letter-spa
     // Parent highlight underneath everything.
     if (view.parent) {
       const g = el('g', {}, svg);
-      if (best.atoms.length === 1) el('circle', { class: 'hl-dot', cx: P[best.atoms[0]].x, cy: P[best.atoms[0]].y, r: 12 }, g);
+      if (best.atoms.length === 1) el('circle', { class: 'hl-dot', cx: P[best.atoms[0]].x, cy: P[best.atoms[0]].y, r: labelled[best.atoms[0]] ? FS * 0.75 : 12 }, g);
       const pts = best.atoms.map((a) => `${P[a].x},${P[a].y}`);
       if (best.ring) pts.push(pts[0]);
       if (pts.length > 1) el('polyline', { class: 'hl', points: pts.join(' ') }, g);
@@ -2101,13 +2184,15 @@ h1{margin:0 auto 0 0;align-self:center;font-size:20px;font-weight:700;letter-spa
     for (const b of mol.bonds) {
       let p = { ...P[b.a] }, q = { ...P[b.b] };
       const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
-      const trim = 13;
-      if (labelled[b.a]) { p.x += ux * trim; p.y += uy * trim; }
-      if (labelled[b.b]) { q.x -= ux * trim; q.y -= uy * trim; }
+      // Stop the bond at the label's edge plus the ACS margin: half the letter's width across, half its cap height up and down.
+      const trim = (i) => { const hw = (GLYPH[mol.atoms[i].el] || 0.7) * FS / 2, hh = 0.4 * FS; return S * ACS.margin + Math.min(Math.abs(ux) > 1e-6 ? hw / Math.abs(ux) : Infinity, Math.abs(uy) > 1e-6 ? hh / Math.abs(uy) : Infinity); };
+      if (labelled[b.a]) { const t = trim(b.a); p.x += ux * t; p.y += uy * t; }
+      if (labelled[b.b]) { const t = trim(b.b); q.x -= ux * t; q.y -= uy * t; }
       const nx = -uy, ny = ux;
       const line = (o, shorten = 0) => el('line', { class: 'bond', x1: p.x + nx * o + ux * shorten, y1: p.y + ny * o + uy * shorten, x2: q.x + nx * o - ux * shorten, y2: q.y + ny * o - uy * shorten }, svg);
+      const gap = S * ACS.dbl;
       if (b.order === 1) line(0);
-      else if (b.order === 3) { line(0); line(5); line(-5); }
+      else if (b.order === 3) { line(0); line(gap); line(-gap); }
       else {
         // Inner line toward the ring centre or the crowded side of a chain; centred when terminal.
         let side = 0;
@@ -2117,24 +2202,36 @@ h1{margin:0 auto 0 0;align-self:center;font-size:20px;font-weight:700;letter-spa
           for (const [u, v] of [[b.a, b.b], [b.b, b.a]]) for (const k of adj[u]) if (k !== v) s += (P[k].x - P[u].x) * nx + (P[k].y - P[u].y) * ny;
           side = Math.sign(s) || 1;
         }
-        if (side) { line(0); line(side * 6.5, 7); } else { line(3.4); line(-3.4); }
+        // An inner line is inset so its ends sit on the 120° angle bisectors, as ChemDraw draws it.
+        if (side) { line(0); line(side * gap, gap * 0.577); } else { line(gap / 2); line(-gap / 2); }
       }
     }
+    // Explicit H on a formyl carbon, in the open direction between its two bonds.
+    formylH.forEach((f, i) => {
+      if (!f) return;
+      const { dx, dy, x: hx, y: hy } = f;
+      const t = S * ACS.margin + Math.min(Math.abs(dx) > 1e-6 ? GLYPH.H * FS / 2 / Math.abs(dx) : Infinity, Math.abs(dy) > 1e-6 ? 0.4 * FS / Math.abs(dy) : Infinity);
+      el('line', { class: 'bond', x1: P[i].x, y1: P[i].y, x2: hx - dx * t, y2: hy - dy * t }, svg);
+      el('text', { class: 'atom', x: hx, y: hy, 'text-anchor': 'middle' }, svg).textContent = 'H';
+    });
     // Labels.
     mol.atoms.forEach((a, i) => {
       if (!labelled[i]) return;
       const hCount = V[a.el] - used[i];
       const left = adj[i].length === 1 && P[adj[i][0]].x > P[i].x + 4;
       const t = el('text', { class: 'atom', x: P[i].x, y: P[i].y }, svg);
-      const hPart = hCount ? `H${hCount > 1 ? `<tspan class="sub" dy="4">${hCount}</tspan><tspan dy="-4"></tspan>` : ''}` : '';
+      const hPart = hCount ? `H${hCount > 1 ? `<tspan class="sub" dy="${FS * 0.25}">${hCount}</tspan><tspan dy="${-FS * 0.25}"></tspan>` : ''}` : '';
       // The element letter is centred on the atom; hydrogens hang on the side away from the bond.
-      if (left && hCount) { t.setAttribute('text-anchor', 'end'); t.innerHTML = `${hPart}<tspan>${a.el}</tspan>`; t.setAttribute('x', P[i].x + (a.el.length > 1 ? 9 : 6)); }
-      else { t.setAttribute('text-anchor', 'start'); t.innerHTML = `<tspan>${a.el}</tspan>${hPart}`; t.setAttribute('x', P[i].x - (a.el.length > 1 ? 9 : 6)); }
+      const half = (GLYPH[a.el] || 0.7) * FS / 2;
+      if (left && hCount) { t.setAttribute('text-anchor', 'end'); t.innerHTML = `${hPart}<tspan>${a.el}</tspan>`; t.setAttribute('x', P[i].x + half); }
+      else { t.setAttribute('text-anchor', 'start'); t.innerHTML = `<tspan>${a.el}</tspan>${hPart}`; t.setAttribute('x', P[i].x - half); }
     });
     if (view.numbers) {
       for (const [a, n] of inParent) {
         // Put the number in the widest gap between the atom's bonds.
-        const angles = adj[a].map((k) => Math.atan2(P[k].y - P[a].y, P[k].x - P[a].x)).sort((x, y) => x - y);
+        const angles = adj[a].map((k) => Math.atan2(P[k].y - P[a].y, P[k].x - P[a].x));
+        if (formylH[a]) angles.push(Math.atan2(formylH[a].dy, formylH[a].dx));
+        angles.sort((x, y) => x - y);
         let dir = -Math.PI / 2;
         if (angles.length === 1) dir = angles[0] + Math.PI;
         else if (angles.length > 1) {
@@ -2144,13 +2241,15 @@ h1{margin:0 auto 0 0;align-self:center;font-size:20px;font-weight:700;letter-spa
             if (u - t > gap) { gap = u - t; dir = t + (u - t) / 2; }
           });
         }
+        // A label with hydrogens runs sideways (H3C, NH2), so its number goes above or below it.
+        if (labelled[a] && V[mol.atoms[a].el] - used[a] > 0) dir = angles.some((t) => Math.sin(t) < -0.7) ? Math.PI / 2 : -Math.PI / 2;
         const dx = Math.cos(dir), dy = Math.sin(dir);
-        const off = labelled[a] ? 22 : 18;
+        const off = labelled[a] ? FS * 0.95 : 18;
         el('text', { class: 'loc', x: P[a].x + dx * off, y: P[a].y + dy * off }, svg).textContent = n;
       }
     }
     // E/Z: ring the higher-ranked atom on each end once the answer is out.
-    if (view.answered) for (const m of result.stereo.marks) for (const hi of [m.hiA, m.hiB]) el('circle', { class: 'prio', cx: P[hi].x, cy: P[hi].y, r: 13 }, svg);
+    if (view.answered) for (const m of result.stereo.marks) for (const hi of [m.hiA, m.hiB]) el('circle', { class: 'prio', cx: P[hi].x, cy: P[hi].y, r: labelled[hi] ? FS * 0.7 : 13 }, svg);
   }
 
   // ---------------------------------------------------------------------- pick the structure --

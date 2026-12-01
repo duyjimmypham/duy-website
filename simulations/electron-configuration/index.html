@@ -15,6 +15,14 @@
   font-weight: 400;
   font-display: swap;
 }
+
+/* Breadcrumb, the same on every simulation. */
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 .55em;margin:0 0 8px;font-size:14px;line-height:1.3}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:4px}
+.crumbs a:hover{text-decoration-color:currentColor}
+.crumbs a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.crumbs [aria-hidden]{opacity:.5}
+.crumbs [aria-current]{font-weight:600}
 </style>
   <style id="electron-tower-styles">
 @media(prefers-reduced-motion:no-preference){
@@ -1093,7 +1101,7 @@ from {
   <main class="app">
     <header class="masthead">
       <div>
-        <nav class="site-nav" aria-label="Site navigation"><a href="../../index.html#teaching"><span aria-hidden="true">←</span> HOME</a></nav>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="../../#teaching">Home</a><span aria-hidden="true">/</span><a href="../">Simulations</a><span aria-hidden="true">/</span><span aria-current="page">Electron Configuration</span></nav>
         <h1>Electron Configuration Tower</h1>
       </div>
 

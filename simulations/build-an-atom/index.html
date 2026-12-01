@@ -163,13 +163,21 @@
         animation-iteration-count: 1 !important;
       }
     }
-  </style>
+  
+/* Breadcrumb, the same on every simulation. */
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 .55em;margin:0 0 8px;font-size:14px;line-height:1.3}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:4px}
+.crumbs a:hover{text-decoration-color:currentColor}
+.crumbs a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.crumbs [aria-hidden]{opacity:.5}
+.crumbs [aria-current]{font-weight:600}
+</style>
 </head>
 <body>
   <main class="app-shell" id="app">
     <header class="app-header">
       <div>
-        <nav class="site-nav" aria-label="Site navigation"><a href="../../index.html#teaching"><span aria-hidden="true">←</span> HOME</a></nav>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="../../#teaching">Home</a><span aria-hidden="true">/</span><a href="../">Simulations</a><span aria-hidden="true">/</span><span aria-current="page">Build an Atom</span></nav>
         <h1>BUILD AN ATOM</h1>
       </div>
       <div class="history-controls">

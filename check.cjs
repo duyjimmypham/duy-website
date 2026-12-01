@@ -10,7 +10,7 @@ const tutoring = fs.readFileSync(path.join(root, 'tutoring.html'), 'utf8');
 const simulationLicense = fs.readFileSync(path.join(root, 'simulations', 'LICENSE.md'), 'utf8');
 const links = [...homepage.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
 const launches = links.filter(link => link.startsWith('simulations/'));
-assert.equal(launches.length, 11);
+assert.equal(launches.length, 13);
 assert.equal((homepage.match(/<style\b/g) || []).length, 1);
 for (const html of [homepage, desktop]) {
   for (const [, attributes, contents] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
@@ -19,35 +19,50 @@ for (const html of [homepage, desktop]) {
   }
   assert(html.includes('@view-transition{navigation:auto}'), 'Preserve page transitions');
 }
-assert.equal((homepage.match(/<a class="tile"/g) || []).length, 13);
-assert.equal((homepage.match(/data-icon="[a-z]+">/g) || []).length, 18);
+assert.equal((homepage.match(/<a class="tile"/g) || []).length, 15);
+assert.equal((homepage.match(/data-icon="[a-z]+">/g) || []).length, 20);
 assert(homepage.includes('Initials.mount()') && !homepage.includes('src="initials.js"'), 'Homepage initials must ship inline');
 for (const id of ['about', 'research', 'teaching', 'for-fun', 'arrival', 'typed-description']) {
   assert(homepage.includes(`id="${id}"`), `Missing homepage section: ${id}`);
 }
 assert(homepage.includes('<h1>Duy Pham</h1>'), 'Homepage name must be immediately readable');
 assert(!/mascot|·|&middot;|&#(?:183|x0*b7);/i.test(homepage), 'Homepage must omit mascots and middle-dot separators');
-assert(homepage.includes('href="retro-desktop.html"'), 'Homepage must link to the desktop');
+assert(homepage.includes('href="retro-desktop"'), 'Homepage must link to the desktop');
 assert(!homepage.includes('Compare the first version'), 'Do not publish mockup comparison links');
-assert(desktop.includes('id="homepage-project" href="index.html"'), 'Desktop must link back to the homepage');
+assert(desktop.includes('id="homepage-project" href="./"'), 'Desktop must link back to the homepage');
 assert(desktop.includes('id="boot-screen"'), 'Preserve the desktop boot sequence');
-assert(homepage.includes('href="tutoring.html"'), 'Homepage must link to tutoring');
+assert(homepage.includes('href="tutoring"'), 'Homepage must link to tutoring');
 assert(!tutoring.includes('data-placeholder'), 'Fill in the tutoring placeholders before publishing');
 assert(simulationLicense.includes('creativecommons.org/licenses/by-nc-sa/4.0/'), 'Missing shared simulation license');
 const jokes = desktop.match(/const trashJokes = (\[[^\n]+\]);/);
 assert(jokes, 'Preserve the original trash jokes');
 assert.equal(vm.runInNewContext(jokes[1]).length, 6);
-for (const html of [homepage, desktop, tutoring]) {
+// Every link on every published page leads to a file, resolved the way GitHub Pages does it: folder/ serves
+// folder/index.html and page serves page.html. Letter case must match, and a #fragment must name an id there.
+// Links are written short (simulations/buffer/, tutoring), never ending in index.html or .html.
+const exactly = target => {
+  let directory = root;
+  for (const part of path.relative(root, target).split(path.sep).filter(Boolean)) {
+    if (!fs.existsSync(directory) || !fs.statSync(directory).isDirectory() || !fs.readdirSync(directory).includes(part)) return false;
+    directory = path.join(directory, part);
+  }
+  return true;
+};
+const servedFile = target => [target, target + '.html', path.join(target, 'index.html')]
+  .find(file => exactly(file) && fs.statSync(file).isFile());
+const publishedPages = fs.readdirSync(root, { recursive: true }).map(name => name.split(path.sep).join('/'))
+  .filter(name => name.endsWith('.html') && !/^(\.git|node_modules|output|_site)\//.test(name) && !name.includes('/vendor/'));
+assert(publishedPages.includes('simulations/index.html') && publishedPages.includes('404.html'), 'Missing simulations list or 404 page');
+for (const page of publishedPages) {
+  const html = fs.readFileSync(path.join(root, page), 'utf8');
   for (const [, href] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
-    if (href.startsWith('#')) {
-      assert(html.includes(`id="${href.slice(1)}"`), `Missing anchor: ${href}`);
-    } else if (!/^(data:|https?:|mailto:)/.test(href)) {
-      let directory = root;
-      for (const part of href.split('#')[0].split('/')) {
-        assert(fs.readdirSync(directory).includes(part), `Missing or incorrectly cased path: ${href}`);
-        directory = path.join(directory, part);
-      }
-    }
+    if (/^(data:|https?:|mailto:|\$\{)/.test(href) || href.startsWith('#/')) continue;
+    const [target, fragment] = href.split('#').map((part, i) => i ? part : part.split('?')[0]);   // a ?query is not part of the path
+    assert(!/(^|\/)index\.html$|[^/]\.html$/.test(target), `${page}: write ${href} without index.html or .html`);
+    const base = target.startsWith('/') ? root : path.join(root, path.dirname(page));
+    const file = target ? servedFile(path.join(base, target)) : path.join(root, page);
+    assert(file, `${page}: broken link ${href}`);
+    if (fragment && file.endsWith('.html')) assert(fs.readFileSync(file, 'utf8').includes(`id="${fragment}"`), `${page}: missing anchor ${href}`);
   }
 }
 
@@ -86,12 +101,12 @@ for (const [symbol, element] of Object.entries(electrons.ELEMENTS)) {
 assert.equal(electrons.getSnapshot('Ca', 20).notation, '1s² 2s² 2p⁶ 3s² 3p⁶ 4s²');
 
 const gasHtml = fs.readFileSync(path.join(root, 'simulations/ideal-gas-law/index.html'), 'utf8');
-for (const slug of ['ideal-gas-law', 'electron-configuration', 'build-an-atom', 'molecular-shape-polarity', 'bond-models', 'le-chatelier', 'titration', 'acid-base-strength', 'buffer', 'nuclear-decay', 'iupac-naming']) {
+for (const slug of ['ideal-gas-law', 'electron-configuration', 'build-an-atom', 'molecular-shape-polarity', 'bond-models', 'le-chatelier', 'titration', 'acid-base-strength', 'buffer', 'nuclear-decay', 'energy-diagram', 'organic-mechanisms', 'iupac-naming']) {
   const html = fs.readFileSync(path.join(root, 'simulations', slug, 'index.html'), 'utf8');
   assert(!/folsom|losrios|chem[ _-]*305/i.test(html), `${slug} has institutional branding`);
   assert(html.includes('creativecommons.org/licenses/by-nc-sa/4.0/'), `${slug} must use the shared simulation license`);
-  assert(html.includes('aria-label="Site navigation"'), `${slug} must have site navigation`);
-  assert(html.includes('href="../../index.html#teaching"'), `${slug} must link back to the homepage`);
+  assert(html.includes('<nav class="crumbs" aria-label="Breadcrumb"><a href="../../#teaching">Home</a><span aria-hidden="true">/</span><a href="../">Simulations</a>'), `${slug} must have the breadcrumb`);
+  assert(fs.readFileSync(path.join(root, 'simulations/index.html'), 'utf8').includes(`href="${slug}/"`), `${slug} must be on the simulations list`);
   // Opt in only without reduced motion, as the homepage does; otherwise returning home aborts the transition.
   const optIns = html.match(/@view-transition\s*\{/g) || [];
   const motionOnly = html.match(/@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{\s*@view-transition\s*\{\s*navigation:\s*auto\s*\}/g) || [];
@@ -212,6 +227,51 @@ assert(Math.abs(nuclear.remaining(decayTimes, 3) - 1250) < 3 * Math.sqrt(10000 *
 assert.equal(nuclear.fraction(2), .25);
 assert(Math.abs(nuclear.halfLivesFor(.25) - 2) < 1e-12);
 assert(!/<script[^>]+src=|<link[^>]+rel="stylesheet"/.test(fs.readFileSync(path.join(root, 'simulations/nuclear-decay/index.html'), 'utf8')), 'Nuclear decay must remain standalone');
+// Energy diagrams: for any shape the page allows, Ea,fwd − Ea,rev = ΔH (summed over steps), peaks sit above their
+// neighbours, and a catalyst lowers both barriers alike so ΔH stays put.
+const energy = loadModel('energy-diagram', 'energy-model', 'energyModel');
+// A small seeded generator (mulberry32) so the random shapes are the same on every run.
+const energyRandom = (a => () => {
+  a |= 0; a = a + 0x6D2B79F5 | 0;
+  let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+})(2024);
+for (let i = 0; i < 3000; i++) {
+  const two = i % 2 === 1, keys = two ? ['R', 'TS1', 'I', 'TS2', 'P'] : ['R', 'TS', 'P'];
+  const raw = { steps: two ? 2 : 1 };
+  for (const key of keys) raw[key] = energyRandom() * 320 - 10;
+  const lv = energy.normalize(raw, keys[i % keys.length]), b = energy.barriers(lv), cb = energy.barriers(energy.catalyzed(lv));
+  for (const key of keys) assert(lv[key] >= 0 && lv[key] <= energy.EMAX && lv[key] % 5 === 0, `energy level ${key}`);
+  assert.equal(b.steps.reduce((sum, s) => sum + s.eaF - s.eaR, 0), b.dH, 'Ea,fwd − Ea,rev = ΔH');
+  for (const [s, c] of b.steps.map((s, j) => [s, cb.steps[j]])) {
+    assert(s.eaF >= 10 && s.eaR >= 10 && c.eaF > 0 && c.eaR > 0 && c.eaF <= s.eaF, 'Barriers stay positive');
+    assert.equal(s.eaF - c.eaF, s.eaR - c.eaR, 'A catalyst lowers both directions alike');
+  }
+  if (two) assert(lv.I > Math.max(lv.R, lv.P) && b.slow === (lv.TS2 > lv.TS1 ? 1 : 0), 'Two-step shape');
+  assert.equal(cb.dH, b.dH, 'A catalyst leaves ΔH alone');
+}
+// Each reaction's molecule frames: one keyframe per minimum and peak, whole-number bond orders at the minima,
+// half-made bonds at every transition state, and the preset diagrams already within the page's limits.
+for (const [key, rx] of Object.entries(energy.REACTIONS)) {
+  assert.equal(rx.keys.length, 2 * rx.steps + 1, `${key}: keyframes`);
+  assert.equal(energy.PRESETS[key].steps, rx.steps, `${key}: preset steps`);
+  assert.deepEqual(energy.normalize(energy.PRESETS[key], null), energy.PRESETS[key], `${key}: preset is valid`);
+  for (const a of rx.atoms) assert.equal(a.at.length, rx.keys.length, `${key}: atom frames`);
+  rx.keys.forEach((xi, n) => {
+    const orders = energy.frameAt(rx, xi).orders.map(o => o.o);
+    if (n % 2 === 0) orders.forEach(o => assert(Math.abs(o - Math.round(o)) < 1e-9, `${key}: whole bonds at a minimum`));
+    else assert(orders.some(o => Math.abs(o - Math.round(o)) > .4), `${key}: partial bonds at a transition state`);
+  });
+}
+assert.equal(energy.barriers(energy.PRESETS.da).steps[0].eaF, 115, 'Diels–Alder Ea ≈ 115 kJ/mol (27.5 kcal/mol)');
+// 2 H2 + O2 -> 2 H2O(g): dH = 2 x (-241.8) = -483.6 kJ, drawn on the 5 kJ grid with a taller energy axis.
+assert.equal(energy.barriers(energy.PRESETS.h2o).dH, -485, 'H2 + O2: dH is about -484 kJ');
+for (let i = 0; i < 500; i++) {
+  const lv = energy.normalize({ steps: 1, max: 600, R: energyRandom() * 640 - 20, TS: energyRandom() * 640 - 20, P: energyRandom() * 640 - 20 }, ['R', 'TS', 'P'][i % 3]);
+  assert(lv.max === 600 && lv.R >= 0 && lv.P >= 0 && lv.TS <= 600 && lv.TS >= Math.max(lv.R, lv.P) + 10, 'Taller axis keeps its limits');
+}
+assert(!/<script[^>]+src=|<link[^>]+rel="stylesheet"/.test(fs.readFileSync(path.join(root, 'simulations/energy-diagram/index.html'), 'utf8')), 'Energy diagrams must remain standalone');
 // IUPAC naming: the engine gives the 2013 preferred name for reference structures, including the rules that
 // differ from older textbooks, and every tier generates named, drawable, plausible questions whose
 // wrong options are never accepted names. (Names were also round-tripped through OPSIN and RDKit offline.)
@@ -276,10 +336,10 @@ for (const tier of iupac.TIERS) {
 assert(!/<script[^>]+src=|<link[^>]+rel="stylesheet"/.test(fs.readFileSync(path.join(root, 'simulations/iupac-naming/index.html'), 'utf8')), 'IUPAC naming must remain standalone');
 // Exile Catch-Up, both editions: every file a page and its image list name ships with it, each links home,
 // and the patch-note sources (which hold third-party text) are never published.
-assert(homepage.includes('href="exile-catch-up/index.html"'), 'Homepage must link to Exile Catch-Up');
+assert(homepage.includes('href="exile-catch-up/"'), 'Homepage must link to Exile Catch-Up');
 const chooser = fs.readFileSync(path.join(root, 'exile-catch-up/index.html'), 'utf8');
-for (const href of ['poe1.html', 'poe2/index.html', '../index.html#for-fun']) assert(chooser.includes(`href="${href}"`), `Exile Catch-Up chooser must link to ${href}`);
-for (const [edition, file, home] of [['exile-catch-up', 'poe1.html', '../index.html#for-fun'], ['exile-catch-up/poe2', 'index.html', '../../index.html#for-fun']]) {
+for (const href of ['poe1', 'poe2/', '../#for-fun']) assert(chooser.includes(`href="${href}"`), `Exile Catch-Up chooser must link to ${href}`);
+for (const [edition, file, home] of [['exile-catch-up', 'poe1.html', '../#for-fun'], ['exile-catch-up/poe2', 'index.html', '../../#for-fun']]) {
   const editionRoot = path.join(root, edition);
   const page = fs.readFileSync(path.join(editionRoot, file), 'utf8');
   assert(page.includes(`href="${home}"`), `${edition} must link back to the homepage`);
@@ -289,4 +349,13 @@ for (const [edition, file, home] of [['exile-catch-up', 'poe1.html', '../index.h
   assert(editionFiles.length > 50, `${edition} files`);
   for (const file of editionFiles) assert(fs.existsSync(path.join(editionRoot, file)), `Missing ${edition} file: ${file}`);
 }
-console.log('Release checks passed: links, homepage, atom actions, H–Ca configurations, gas-law relationships, molecular geometry/polarity, covalent/ionic bonds, Le Chatelier equilibria, the titration endpoint, acid and base strength, buffers, nuclear decay, and IUPAC naming.');
+// Organic mechanisms: every reaction on the index has an animation in the player, and the player has no extras.
+const mechIndex = fs.readFileSync(path.join(root, 'simulations/organic-mechanisms/index.html'), 'utf8');
+const mechPlayer = fs.readFileSync(path.join(root, 'simulations/organic-mechanisms/play.html'), 'utf8');
+const mechKeys = [...mechIndex.matchAll(/^    \['[^\n]*, '([a-z0-9]+)'\],?$/gm)].map(match => match[1]);
+const mechModule = { exports: {} };
+new Function('module', mechPlayer.match(/<script id="rx-model">([\s\S]*?)<\/script>/)[1])(mechModule);
+const mechBuilt = mechModule.exports.list.map(rx => rx.key);
+assert.equal(mechKeys.length, 97);
+assert.deepEqual([...mechKeys].sort(), [...mechBuilt].sort(), 'Organic mechanisms: index and player must list the same reactions');
+console.log('Release checks passed: links, homepage, atom actions, H–Ca configurations, gas-law relationships, molecular geometry/polarity, covalent/ionic bonds, Le Chatelier equilibria, the titration endpoint, acid and base strength, buffers, nuclear decay, reaction energy diagrams, organic mechanisms, and IUPAC naming.');
