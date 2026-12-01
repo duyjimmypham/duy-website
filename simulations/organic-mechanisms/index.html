@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Organic Mechanisms</title>
+<link rel="icon" href="data:,">
+<style>
+/* Index of every reaction in a two-semester organic course, grouped by family. Same plain ACS look as the animations:
+   black on white, Arial, thin rules. A reaction with an animation is a link; the rest are listed in grey until built. */
+:root { --ink: #000; --text2: #555; --soon: #8A8A8A; --rule: #BDBDBD; --e: #1D4ED8; --font: Arial, Helvetica, "Liberation Sans", sans-serif; font-size: clamp(15px, 1.05vw, 20px) }
+body { background: #fff; color: var(--ink); font: 400 1rem/1.35 var(--font); margin: 0; padding: 1rem max(16px, env(safe-area-inset-right, 0px)) 2rem max(16px, env(safe-area-inset-left, 0px)) }
+main { max-width: 84rem; margin: 0 auto; display: grid; gap: 1rem }
+.layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; align-items: start }
+.side { position: sticky; top: 1rem; display: grid; gap: .8rem; max-height: calc(100vh - 2rem); overflow: auto }
+.body { display: grid; gap: 1rem; min-width: 0 }
+:focus-visible { outline: 2px solid var(--e); outline-offset: 2px }
+.top { display: flex; align-items: center; gap: .4rem 1.5rem; flex-wrap: wrap; border-bottom: 1px solid var(--ink); padding-bottom: .3rem }
+.top a { display: flex; align-items: center; gap: .4rem; min-height: 2.75rem; color: inherit; text-decoration: none }
+.top a:hover { text-decoration: underline }
+h1 { font: 700 1.1rem/1 var(--font); margin: 0 }
+.count { margin-left: auto; color: var(--text2); font-size: .9rem }
+.jump { display: grid; gap: .4rem }
+.jump button { font: inherit; font-size: .9rem; text-align: left; background: #fff; color: inherit; border: 1px solid var(--ink); border-radius: 3px; padding: .45rem .7rem; min-height: 2.75rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; cursor: pointer }
+.jump button:hover { background: #F2F5FF }
+.jump small { color: var(--text2) }
+.jump button[aria-pressed="true"] { background: #000; color: #fff }
+.jump button[aria-pressed="true"] small { color: #fff }
+section { padding: .5rem .6rem; margin: -.5rem -.6rem; border-radius: 3px; scroll-margin-top: 1rem; transition: background .25s, opacity .25s }
+.fams.pick section { opacity: .45 }
+.fams.pick section.on { opacity: 1; background: #EEF2FF; box-shadow: inset 3px 0 0 var(--e) }
+@media (prefers-reduced-motion: reduce) { section { transition: none } }
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; gap: 1rem }
+  .side { top: 0; z-index: 2; background: #fff; margin: 0 -16px; padding: .5rem 16px; border-bottom: 1px solid var(--rule); max-height: none; overflow: visible }
+  .jump { display: flex; overflow-x: auto; scrollbar-width: none }
+  .jump button { flex: none; white-space: nowrap }
+  .side .key { display: none }
+  section { scroll-margin-top: 5.5rem }
+}
+.fams { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1.6rem 2rem; align-items: start }
+section h2 { font: 700 1rem/1.2 var(--font); margin: 0 0 .3rem; padding-bottom: .3rem; border-bottom: 1px solid var(--ink); display: flex; justify-content: space-between; gap: 1rem }
+section h2 small { font-weight: 400; color: var(--text2) }
+ul { list-style: none; margin: 0; padding: 0 }
+li { border-bottom: 1px solid #E4E4E4 }
+.rx { display: grid; grid-template-columns: 1.1rem 1fr; gap: 0 .5rem; padding: .5rem .2rem; color: var(--soon); text-decoration: none; min-height: 2.75rem; align-content: center; box-sizing: border-box }
+.rx .n { grid-column: 2; font-size: 1rem }
+.rx .s { grid-column: 2; font-size: .85rem; font-variant-numeric: tabular-nums }
+.rx .m { grid-row: 1 / span 2; align-self: center; font-size: .8rem }
+a.rx { color: var(--ink) }
+a.rx .n { font-weight: 700 }
+a.rx .s { color: var(--text2) }
+a.rx .m { color: var(--e) }
+a.rx:hover { background: #F2F5FF }
+.key { color: var(--text2); font-size: .85rem; display: flex; gap: 1.2rem; flex-wrap: wrap }
+.key b { color: var(--e); font-weight: 400 }
+.license { margin: 0; font-size: .8rem; color: var(--text2) }
+.license a { color: inherit }
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 .55em;margin:0 0 8px;font-size:14px;line-height:1.3}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:4px}
+.crumbs a:hover{text-decoration-color:currentColor}
+.crumbs a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.crumbs [aria-hidden]{opacity:.5}
+.crumbs [aria-current]{font-weight:600}
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../#teaching">Home</a><span aria-hidden="true">/</span><a href="../">Simulations</a><span aria-hidden="true">/</span><span aria-current="page">Organic Reaction Mechanisms</span></nav>
+    <h1>Organic mechanisms</h1>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="layout">
+    <aside class="side">
+      <nav class="jump" id="jump" aria-label="Reaction families"></nav>
+      <p class="key"><span><b>▶</b> animated</span><span>grey = not built yet</span></p>
+    </aside>
+    <div class="body">
+      <div class="fams" id="fams"></div>
+    </div>
+  </div>
+  <p class="license"><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p>
+</main>
+<script id="catalogue">
+/* The catalogue. [name, scheme, key] — key is the animation's id in play.html once it exists.
+   Order follows the usual two-semester sequence. R = carbon group, X = halogen, Nu = nucleophile, B = base. */
+const FAMILIES = [
+  ['Acids, bases and radicals', [
+    ['Proton transfer (acid–base)', 'B:⁻ + H–A → B–H + A⁻', 'protontransfer'],
+    ['Radical halogenation of alkanes', 'R–H + X₂ → R–X + HX  (light)', 'radhalo'],
+    ['Allylic bromination (NBS)', 'C=C–C–H → C=C–C–Br', 'allylic'],
+    ['Radical addition of HBr (peroxides)', 'C=C + HBr → anti-Markovnikov R–Br', 'radhbr'],
+  ]],
+  ['Substitution and elimination', [
+    ['SN2', 'Nu⁻ + R–X → Nu–R + X⁻  (one step, inversion)', 'sn2'],
+    ['SN1', 'R–X → R⁺ → R–Nu  (two steps)', 'sn1'],
+    ['E2', 'B⁻ + H–C–C–X → C=C  (one step, anti)', 'e2'],
+    ['E1', 'R–X → R⁺ → C=C  (two steps)', 'e1'],
+    ['E1cB', 'H–C–C–LG → ⁻C–C–LG → C=C', 'e1cb'],
+    ['Carbocation rearrangement: hydride shift', '2° R⁺ → 3° R⁺  (H moves)', 'hshift'],
+    ['Carbocation rearrangement: methyl shift', '2° R⁺ → 3° R⁺  (CH₃ moves)', 'meshift'],
+  ]],
+  ['Alcohols, ethers and epoxides', [
+    ['Alcohol + HX', 'R–OH + HX → R–X + H₂O', 'rohhx'],
+    ['Alcohol + SOCl₂', 'R–OH → R–Cl', 'socl2'],
+    ['Alcohol + PBr₃', 'R–OH → R–Br', 'pbr3'],
+    ['Tosylate formation', 'R–OH + TsCl → R–OTs', 'tosylate'],
+    ['Acid-catalysed dehydration', 'R–OH → C=C + H₂O  (H₂SO₄, heat)', 'dehydration'],
+    ['Williamson ether synthesis', 'RO⁻ + R′–X → R–O–R′', 'williamson'],
+    ['Ether cleavage with HX', 'R–O–R′ + HX → R–X + R′–OH', 'ethercleave'],
+    ['Epoxide opening, basic', 'Nu⁻ attacks the less substituted carbon', 'epoxbase'],
+    ['Epoxide opening, acidic', 'Nu attacks the more substituted carbon', 'epoxacid'],
+    ['Oxidation of alcohols', '1° → aldehyde / acid, 2° → ketone', 'oxidation'],
+  ]],
+  ['Alkenes: addition', [
+    ['Addition of HX', 'C=C + HX → Markovnikov R–X', 'hbr'],
+    ['Acid-catalysed hydration', 'C=C + H₂O → Markovnikov R–OH  (H₃O⁺)', 'hydration'],
+    ['Oxymercuration–demercuration', 'C=C → Markovnikov R–OH, no rearrangement', 'oxymerc'],
+    ['Hydroboration–oxidation', 'C=C → anti-Markovnikov R–OH, syn', 'hydroboration'],
+    ['Halogenation (X₂)', 'C=C + Br₂ → anti dibromide  (bromonium)', 'bromination'],
+    ['Halohydrin formation', 'C=C + Br₂ + H₂O → Br–C–C–OH', 'halohydrin'],
+    ['Epoxidation (peroxyacid)', 'C=C + RCO₃H → epoxide', 'epoxidation'],
+    ['Anti dihydroxylation', 'epoxide + H₃O⁺ → trans diol', 'antidiol'],
+    ['Syn dihydroxylation (OsO₄)', 'C=C → cis diol', 'oso4'],
+    ['Ozonolysis', 'C=C → C=O + O=C', 'ozonolysis'],
+    ['Catalytic hydrogenation', 'C=C + H₂ → C–C  (Pd, syn)', 'hydrogenation'],
+    ['Cyclopropanation (carbene)', 'C=C + :CH₂ → cyclopropane', 'cyclopropanation'],
+  ]],
+  ['Alkynes', [
+    ['Addition of HX', 'C≡C + HX → vinyl halide → geminal dihalide', 'alkynehx'],
+    ['Addition of X₂', 'C≡C + X₂ → dihaloalkene → tetrahalide', 'alkynex2'],
+    ['Hydration (Hg²⁺) and tautomerism', 'C≡C → enol → ketone', 'alkynehydration'],
+    ['Hydroboration–oxidation', 'terminal C≡C → aldehyde', 'alkynehb'],
+    ['Reduction: H₂ on Lindlar catalyst', 'C≡C → cis alkene', 'lindlar'],
+    ['Reduction: Na/NH₃', 'C≡C → trans alkene', 'alkynena'],
+    ['Acetylide formation and alkylation', 'RC≡C–H → RC≡C⁻ → RC≡C–R′', 'acetylide'],
+  ]],
+  ['Conjugated systems and pericyclic', [
+    ['HBr + diene: 1,2-addition', 'diene + HBr → kinetic product (cold)', 'diene12'],
+    ['HBr + diene: 1,4-addition', 'diene + HBr → thermodynamic product (warm)', 'diene14'],
+    ['Diels–Alder', 'diene + dienophile → cyclohexene', 'dielsalder'],
+    ['Cope rearrangement', '1,5-diene → 1,5-diene  ([3,3] shift, heat)', 'cope'],
+    ['Claisen rearrangement', 'allyl vinyl ether → γ,δ-unsaturated C=O', 'claisenrearr'],
+  ]],
+  ['Aromatic rings', [
+    ['Halogenation (EAS)', 'ArH + Br₂ → ArBr  (FeBr₃)', 'easbr'],
+    ['Nitration', 'ArH + HNO₃ → ArNO₂  (H₂SO₄)', 'nitration'],
+    ['Sulfonation', 'ArH + SO₃ → ArSO₃H', 'sulfonation'],
+    ['Friedel–Crafts alkylation', 'ArH + R–Cl → ArR  (AlCl₃)', 'fcalkyl'],
+    ['Friedel–Crafts acylation', 'ArH + RCOCl → ArCOR  (AlCl₃)', 'fcacyl'],
+    ['Directing effects', 'ortho/para vs meta: the intermediate decides', 'directing'],
+    ['Nucleophilic aromatic substitution (SNAr)', 'addition then elimination', 'snar'],
+    ['Benzyne', 'elimination then addition', 'benzyne'],
+    ['Benzylic bromination and oxidation', 'ArCH₃ → ArCH₂Br, ArCOOH', 'benzylic'],
+    ['Diazonium salts (Sandmeyer)', 'ArN₂⁺ → ArOH, ArX + N₂', 'diazonium'],
+  ]],
+  ['Aldehydes and ketones: addition', [
+    ['Hydride reduction (NaBH₄, LiAlH₄)', 'C=O → CH–OH', 'hydride'],
+    ['Grignard addition', 'C=O + RMgX → R–C–OH', 'grignard'],
+    ['Hydrate formation', 'C=O + H₂O ⇌ C(OH)₂', 'hydrate'],
+    ['Hemiacetal formation', 'C=O + ROH ⇌ C(OH)OR  (H⁺)', 'hemiacetal'],
+    ['Acetal from a hemiacetal', 'C(OH)OR + ROH ⇌ C(OR)₂ + H₂O  (H⁺)', 'acetal'],
+    ['Cyanohydrin', 'C=O + HCN → C(OH)CN', 'cyanohydrin'],
+    ['Imine formation: the amine adds', 'C=O + RNH₂ → C(OH)NHR', 'carbinolamine'],
+    ['Imine from a carbinolamine', 'C(OH)NHR → C=NR + H₂O  (H⁺)', 'imine'],
+    ['Enamine formation', 'C=O + R₂NH → C=C–NR₂', 'enamine'],
+    ['Wittig reaction', 'C=O + Ph₃P=CR₂ → C=CR₂', 'wittig'],
+    ['Wolff–Kishner reduction', 'C=O → CH₂  (N₂H₄, KOH)', 'wolffkishner'],
+    ['Baeyer–Villiger oxidation', 'ketone + RCO₃H → ester', 'bv'],
+  ]],
+  ['Carboxylic acids and derivatives', [
+    ['Fischer esterification: the alcohol adds', 'RCOOH + R′OH ⇌ RC(OH)₂OR′  (H⁺)', 'fischer1'],
+    ['Fischer esterification: water leaves', 'RC(OH)₂OR′ ⇌ RCOOR′ + H₂O  (H⁺)', 'fischer2'],
+    ['Acid chloride from SOCl₂', 'RCOOH → RCOCl', 'acidsocl2'],
+    ['Acid chloride + alcohol or amine', 'RCOCl → ester or amide', 'acidchloride'],
+    ['Anhydride + alcohol', '(RCO)₂O + R′OH → ester + RCOOH', 'anhydride'],
+    ['Ester hydrolysis (acid): water adds', 'RCOOR′ + H₂O ⇌ tetrahedral intermediate', 'esterhydro1'],
+    ['Ester hydrolysis (acid): the alcohol leaves', '⇌ RCOOH + R′OH', 'esterhydro2'],
+    ['Saponification', 'RCOOR′ + HO⁻ → RCOO⁻', 'saponification'],
+    ['Transesterification', 'RCOOR′ + R″OH → RCOOR″', 'transester'],
+    ['Amide hydrolysis (acid): water adds', 'RCONH₂ + H₂O → tetrahedral intermediate', 'amide1'],
+    ['Amide hydrolysis (acid): ammonia leaves', '→ RCOOH + NH₄⁺', 'amide2'],
+    ['Ester + LiAlH₄', 'RCOOR′ → RCH₂OH', 'esterlah'],
+    ['Ester + Grignard (two additions)', 'RCOOR′ → R–C(R″)₂–OH', 'estergrignard'],
+    ['Nitrile hydrolysis', 'RC≡N → RCONH₂ → RCOOH', 'nitrile'],
+    ['Decarboxylation', 'β-keto acid → ketone + CO₂', 'decarbox'],
+  ]],
+  ['Enols and enolates', [
+    ['Keto–enol tautomerism', 'acid- and base-catalysed', 'tautomer'],
+    ['α-Halogenation and haloform', 'enol + X₂ → C(=O)–C–X', 'alphahalo'],
+    ['Enolate alkylation (LDA)', 'enolate + R–X → α-alkyl ketone', 'enolatealkyl'],
+    ['Aldol addition', '2 C=O → β-hydroxy carbonyl', 'aldol'],
+    ['Claisen condensation', '2 esters → β-keto ester', 'claisen'],
+    ['Dieckmann cyclisation', 'diester → cyclic β-keto ester', 'dieckmann'],
+    ['Michael addition', 'enolate + enone → 1,5-dicarbonyl', 'michael'],
+    ['Robinson annulation', 'Michael then aldol → cyclohexenone', 'robinson'],
+    ['Malonic ester synthesis', '→ substituted acetic acid', 'malonic'],
+    ['Acetoacetic ester synthesis', '→ substituted acetone', 'acetoacetic'],
+  ]],
+  ['Amines', [
+    ['Amine alkylation', 'RNH₂ + R′–X → RNHR′', 'aminealkyl'],
+    ['Gabriel synthesis', 'phthalimide → 1° amine', 'gabriel'],
+    ['Reductive amination', 'C=O + RNH₂ → CH–NHR', 'reductam'],
+    ['Hofmann elimination', 'R–NMe₃⁺ → less substituted alkene', 'hofmannelim'],
+    ['Hofmann rearrangement', 'RCONH₂ → RNH₂', 'hofmannrearr'],
+  ]],
+];
+</script>
+<script>
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+let total = 0, ready = 0;
+document.getElementById('fams').innerHTML = FAMILIES.map(([fam, list]) => {
+  const done = list.filter(r => r[2]).length; total += list.length; ready += done;
+  return `<section id="${slug(fam)}"><h2>${fam}<small>${done ? done + ' of ' : ''}${list.length}</small></h2><ul>` + list.map(([name, scheme, key]) =>
+    `<li>${key ? `<a class="rx" href="play?rx=${key}"><span class="m" aria-hidden="true">▶</span>` : '<span class="rx"><span class="m"></span>'}<span class="n">${name}</span><span class="s">${scheme}</span>${key ? '</a>' : '</span>'}</li>`).join('') + '</ul></section>';
+}).join('');
+// Sidebar tags: one per family. Click = highlight that family and bring it into view; click again = clear.
+const jump = document.getElementById('jump'), fams = document.getElementById('fams');
+jump.innerHTML = FAMILIES.map(([fam, list]) => `<button type="button" aria-pressed="false" data-fam="${slug(fam)}"><span>${fam}</span><small>${list.length}</small></button>`).join('');
+function pick(id, scroll) {
+  for (const b of jump.children) b.setAttribute('aria-pressed', b.dataset.fam === id);
+  for (const sec of fams.children) sec.classList.toggle('on', sec.id === id);
+  fams.classList.toggle('pick', !!id);
+  history.replaceState(null, '', id ? '#' + id : location.pathname + location.search);
+  if (id && scroll) {
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById(id).scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    jump.querySelector('[aria-pressed="true"]').scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' });
+  }
+}
+jump.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.fam, true); });
+if (document.getElementById(location.hash.slice(1))) pick(location.hash.slice(1), true);
+document.getElementById('count').textContent = `${ready} of ${total} animated`;
+</script>
+</body>
+</html>

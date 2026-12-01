@@ -10,7 +10,7 @@ const tutoring = fs.readFileSync(path.join(root, 'tutoring.html'), 'utf8');
 const simulationLicense = fs.readFileSync(path.join(root, 'simulations', 'LICENSE.md'), 'utf8');
 const links = [...homepage.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
 const launches = links.filter(link => link.startsWith('simulations/'));
-assert.equal(launches.length, 11);
+assert.equal(launches.length, 12);
 assert.equal((homepage.match(/<style\b/g) || []).length, 1);
 for (const html of [homepage, desktop]) {
   for (const [, attributes, contents] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
@@ -19,8 +19,8 @@ for (const html of [homepage, desktop]) {
   }
   assert(html.includes('@view-transition{navigation:auto}'), 'Preserve page transitions');
 }
-assert.equal((homepage.match(/<a class="tile"/g) || []).length, 13);
-assert.equal((homepage.match(/data-icon="[a-z]+">/g) || []).length, 18);
+assert.equal((homepage.match(/<a class="tile"/g) || []).length, 14);
+assert.equal((homepage.match(/data-icon="[a-z]+">/g) || []).length, 19);
 assert(homepage.includes('Initials.mount()') && !homepage.includes('src="initials.js"'), 'Homepage initials must ship inline');
 for (const id of ['about', 'research', 'teaching', 'for-fun', 'arrival', 'typed-description']) {
   assert(homepage.includes(`id="${id}"`), `Missing homepage section: ${id}`);
@@ -57,7 +57,7 @@ for (const page of publishedPages) {
   const html = fs.readFileSync(path.join(root, page), 'utf8');
   for (const [, href] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     if (/^(data:|https?:|mailto:|\$\{)/.test(href) || href.startsWith('#/')) continue;
-    const [target, fragment] = href.split('#');
+    const [target, fragment] = href.split('#').map((part, i) => i ? part : part.split('?')[0]);   // a ?query is not part of the path
     assert(!/(^|\/)index\.html$|[^/]\.html$/.test(target), `${page}: write ${href} without index.html or .html`);
     const base = target.startsWith('/') ? root : path.join(root, path.dirname(page));
     const file = target ? servedFile(path.join(base, target)) : path.join(root, page);
@@ -101,7 +101,7 @@ for (const [symbol, element] of Object.entries(electrons.ELEMENTS)) {
 assert.equal(electrons.getSnapshot('Ca', 20).notation, '1s² 2s² 2p⁶ 3s² 3p⁶ 4s²');
 
 const gasHtml = fs.readFileSync(path.join(root, 'simulations/ideal-gas-law/index.html'), 'utf8');
-for (const slug of ['ideal-gas-law', 'electron-configuration', 'build-an-atom', 'molecular-shape-polarity', 'bond-models', 'le-chatelier', 'titration', 'acid-base-strength', 'buffer', 'nuclear-decay', 'energy-diagram']) {
+for (const slug of ['ideal-gas-law', 'electron-configuration', 'build-an-atom', 'molecular-shape-polarity', 'bond-models', 'le-chatelier', 'titration', 'acid-base-strength', 'buffer', 'nuclear-decay', 'energy-diagram', 'organic-mechanisms']) {
   const html = fs.readFileSync(path.join(root, 'simulations', slug, 'index.html'), 'utf8');
   assert(!/folsom|losrios|chem[ _-]*305/i.test(html), `${slug} has institutional branding`);
   assert(html.includes('creativecommons.org/licenses/by-nc-sa/4.0/'), `${slug} must use the shared simulation license`);
@@ -287,4 +287,13 @@ for (const [edition, file, home] of [['exile-catch-up', 'poe1.html', '../#for-fu
   assert(editionFiles.length > 50, `${edition} files`);
   for (const file of editionFiles) assert(fs.existsSync(path.join(editionRoot, file)), `Missing ${edition} file: ${file}`);
 }
-console.log('Release checks passed: links, homepage, atom actions, H–Ca configurations, gas-law relationships, molecular geometry/polarity, covalent/ionic bonds, Le Chatelier equilibria, the titration endpoint, acid and base strength, buffers, nuclear decay, and reaction energy diagrams.');
+// Organic mechanisms: every reaction on the index has an animation in the player, and the player has no extras.
+const mechIndex = fs.readFileSync(path.join(root, 'simulations/organic-mechanisms/index.html'), 'utf8');
+const mechPlayer = fs.readFileSync(path.join(root, 'simulations/organic-mechanisms/play.html'), 'utf8');
+const mechKeys = [...mechIndex.matchAll(/^    \['[^\n]*, '([a-z0-9]+)'\],?$/gm)].map(match => match[1]);
+const mechModule = { exports: {} };
+new Function('module', mechPlayer.match(/<script id="rx-model">([\s\S]*?)<\/script>/)[1])(mechModule);
+const mechBuilt = mechModule.exports.list.map(rx => rx.key);
+assert.equal(mechKeys.length, 97);
+assert.deepEqual([...mechKeys].sort(), [...mechBuilt].sort(), 'Organic mechanisms: index and player must list the same reactions');
+console.log('Release checks passed: links, homepage, atom actions, H–Ca configurations, gas-law relationships, molecular geometry/polarity, covalent/ionic bonds, Le Chatelier equilibria, the titration endpoint, acid and base strength, buffers, nuclear decay, reaction energy diagrams, and organic mechanisms.');

@@ -207,6 +207,7 @@ SOFTWARE.
 <li><a class="tile" href="simulations/buffer/" data-icon="buffer"><span class="tile-title">Buffers</span><span class="sr-only">. Add acid or base to water and to a buffer and compare how far the pH moves.</span></a></li>
 <li><a class="tile" href="simulations/nuclear-decay/" data-icon="decay"><span class="tile-title">Nuclear Decay</span><span class="sr-only">. See alpha, beta, and gamma decay as reactions and watch a sample fall by half.</span></a></li>
 <li><a class="tile" href="simulations/energy-diagram/" data-icon="energy"><span class="tile-title">Reaction Energy Diagrams</span><span class="sr-only">. Shape an energy diagram and read activation energies and ΔH forward and in reverse.</span></a></li>
+<li><a class="tile" href="simulations/organic-mechanisms/" data-icon="mech"><span class="tile-title">Organic Reaction Mechanisms</span><span class="sr-only">. Watch the electrons move in 97 organic reactions, one arrow at a time.</span></a></li>
 </ul>
 </section>
 <section class="project-group reveal-item" id="for-fun" aria-labelledby="fun-title">
@@ -441,6 +442,8 @@ const ribbon = (c, a, b) => {
 };
 // Half-turns alternate: the face toward the viewer, then the inner face seen through the coil.
 const SPANS = Array.from({ length: 6 }, (_, k) => [Math.max(0, k * Math.PI - Math.PI / 2), Math.min(HT, k * Math.PI + Math.PI / 2), k % 2 === 0]).filter(([a, b]) => a < b);
+// Mechanism arrow: a curved shaft rising from the lone pair, a full head landing on the next atom.
+const MECH = p => { p.stroke(8, c => { c.moveTo(-27, -18); c.quadraticCurveTo(-6, -60, 19, -20); }); G(p, 28, -3, 31, -27, 8, -14); };
 const ICONS = {
   dock: { // a peptide helix docked in the groove of its target protein
     deepSecond: true,
@@ -570,6 +573,11 @@ const ICONS = {
     body(p) { p.stroke(9, HUMP); PAIRS.forEach(([x, y, d]) => { D(p, x - d / 2, y, 5); D(p, x + d / 2, y, 5); }); },
     tint(p) { PAIRS.forEach(([x, y, d]) => D(p, x + d / 2, y, 5)); },
     cut(p) { D(p, 2, -34, 2.6); D(p, -34, 12, 2.6); D(p, 34, 30, 2.6); PAIRS.forEach(([x, y, d]) => { shine(p, x - d / 2, y, 2.8); shine(p, x + d / 2, y, 2.8); }); }
+  },
+  mech: { // an electron-pushing arrow: the lone pair above one atom reaching over to the next atom
+    body(p) { D(p, -27, 22, 19); D(p, 27, 22, 19); D(p, -34, -5, 4.6); D(p, -20, -5, 4.6); MECH(p); },
+    tint: p => MECH(p),
+    cut(p) { shine(p, -27, 22, 12); shine(p, 27, 22, 12); }
   },
   acid: { // just the letters
     body(p) { p.text('pH', '900 76px Fraunces, Georgia, serif', 0, 18); },
