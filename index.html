@@ -207,6 +207,7 @@ SOFTWARE.
 <li><a class="tile" href="simulations/buffer/" data-icon="buffer"><span class="tile-title">Buffers</span><span class="sr-only">. Add acid or base to water and to a buffer and compare how far the pH moves.</span></a></li>
 <li><a class="tile" href="simulations/nuclear-decay/" data-icon="decay"><span class="tile-title">Nuclear Decay</span><span class="sr-only">. See alpha, beta, and gamma decay as reactions and watch a sample fall by half.</span></a></li>
 <li><a class="tile" href="simulations/energy-diagram/" data-icon="energy"><span class="tile-title">Reaction Energy Diagrams</span><span class="sr-only">. Shape an energy diagram and read activation energies and ΔH forward and in reverse.</span></a></li>
+<li><a class="tile" href="simulations/iupac-naming/" data-icon="iupac"><span class="tile-title">Naming Organic Compounds</span><span class="sr-only">. Name organic molecules tier by tier, from alkanes to benzene rings and E/Z isomers.</span></a></li>
 <li><a class="tile" href="simulations/organic-mechanisms/" data-icon="mech"><span class="tile-title">Organic Reaction Mechanisms</span><span class="sr-only">. Watch the electrons move in 97 organic reactions, one arrow at a time.</span></a></li>
 </ul>
 </section>
@@ -578,6 +579,11 @@ const ICONS = {
     body(p) { D(p, -27, 22, 19); D(p, 27, 22, 19); D(p, -34, -5, 4.6); D(p, -20, -5, 4.6); MECH(p); },
     tint: p => MECH(p),
     cut(p) { shine(p, -27, 22, 12); shine(p, 27, 22, 12); }
+  },
+  iupac: { // a skeletal formula: a zigzag chain with an OH on its second carbon, the carbon the name numbers
+    body(p) { L(p, 7, -46, 30, -23, 16, 0, 30, 23, 16, 46, 30); L(p, 7, -23, 16, -23, -12); p.text('OH', '900 34px Fraunces, Georgia, serif', -21, -20); },
+    tint(p) { p.text('OH', '900 34px Fraunces, Georgia, serif', -21, -20); },
+    cut(p) { D(p, -46, 30, 2.6); D(p, -23, 16, 2.6); D(p, 0, 30, 2.6); D(p, 23, 16, 2.6); D(p, 46, 30, 2.6); }
   },
   acid: { // just the letters
     body(p) { p.text('pH', '900 76px Fraunces, Georgia, serif', 0, 18); },
