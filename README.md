@@ -9,7 +9,7 @@ A personal website and collection of interactive chemistry simulations.
 - [Retro Desktop](retro-desktop.html) — A Windows-style desktop with pets, games, and trash jokes.
 - [Ideal Gas Law](simulations/ideal-gas-law/index.html) — Explore pressure, volume, temperature, and amount of gas.
 - [Electron Configuration](simulations/electron-configuration/index.html) — Build electron configurations from hydrogen through calcium.
-- [Atomic Orbitals](simulations/orbitals/index.html) — See every orbital from 1s to 4f as a surface and as a cloud, and cut them open to find the nodes.
+- [Atomic Orbitals](simulations/orbitals/index.html) — Orbitals from 1s to 4f as surfaces and clouds. Cut them open to find the nodes.
 - [Build an Atom](simulations/build-an-atom/index.html) — Explore elements, isotopes, and ions using Bohr and Lewis views.
 - [Molecular Shape and Polarity](simulations/molecular-shape-polarity/index.html) — Explore 3D molecular shapes, lone pairs, and dipole addition.
 - [Covalent & Ionic Bonds](simulations/bond-models/index.html) — Explore shared electrons, ion formation, and crystal lattices.

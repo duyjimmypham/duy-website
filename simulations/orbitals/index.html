@@ -12,13 +12,13 @@
 :root{--ink:#15181b;--soft:#5b6167;--blue:#1a5cf0}*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#fafaf8;color:var(--ink);font:400 17px/1.4 Funnel,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 main{position:relative;height:calc(100vh - 44px);height:calc(100dvh - 44px);min-height:620px;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;outline-offset:-4px}canvas:active{cursor:grabbing}
-.top{position:absolute;left:36px;right:28px;top:8px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 24px;z-index:2;pointer-events:none}.top>*{pointer-events:auto}h1{margin:0;font:400 26px/1.1 Funnel,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.top{position:absolute;left:36px;right:28px;top:8px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 24px;z-index:2;pointer-events:none}.top>*{pointer-events:auto}h1{margin:0;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .pick{display:flex}.pick button{min-width:44px;min-height:44px;padding:0 9px;border:0;background:none;color:var(--soft);font:inherit;white-space:nowrap;cursor:pointer}.pick button:hover{color:var(--ink)}.pick [aria-pressed=true]{color:var(--ink);font-weight:600}
-.top .crumbs{grid-column:1/-1}.shell{justify-self:end;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.shell{justify-self:end;overflow-x:auto;scrollbar-width:none;max-width:100%}
 sub{font-size:.72em;line-height:0}
 .ax{position:absolute;left:0;top:0;color:var(--soft);font-size:15px;pointer-events:none}
 .scale{position:absolute;font-size:14px;color:var(--soft);text-align:center;border-bottom:1.5px solid #7d848b;line-height:1.5;pointer-events:none;white-space:nowrap}
-.cap{position:absolute;left:0;margin:0;font-size:17px;text-align:center;pointer-events:none;white-space:nowrap}.cap small{display:block;font-size:14px;color:var(--soft);line-height:1.5}
+.cap{position:absolute;left:0;margin:0;font-size:17px;text-align:center;pointer-events:none;white-space:nowrap}
 .side{position:absolute;right:36px;width:min(340px,27vw)}.name{margin:0;font:300 56px/1 Funnel,sans-serif;letter-spacing:-.02em}.side .pick{flex-wrap:wrap;margin:6px 0 0 -9px;min-height:44px}
 .plot{position:relative;margin-top:22px}.plot svg{display:block;width:100%;height:auto;overflow:visible}.plot text{font:14px Funnel,sans-serif;fill:var(--soft)}
 .plot input{position:absolute;left:0;margin:0;width:100%;height:44px;appearance:none;-webkit-appearance:none;background:none;cursor:ew-resize}
@@ -29,7 +29,7 @@ sub{font-size:.72em;line-height:0}
 .flat{position:absolute;left:36px;top:45%;width:min(380px,50vw);margin:0;color:var(--soft)}
 .license p{margin:0;line-height:44px;padding:0 36px;font-size:14px;color:var(--soft);white-space:nowrap}.license a{color:inherit;display:inline-block}
 .go{min-height:52px;padding:0 28px;border:0;border-radius:26px;background:var(--ink);color:#fff;font:500 17px/1 Funnel,sans-serif;cursor:pointer;white-space:nowrap}.go:active{transform:scale(.98)}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-@media(max-width:820px){main{min-height:840px}.license p{padding:0 18px;font-size:13px}.top{left:18px;right:0;top:4px;grid-template-columns:minmax(0,1fr)}.shell{justify-self:start}.pick{margin-left:-9px}h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.side{left:18px;right:18px;width:auto;bottom:150px;display:flex;flex-wrap:wrap;align-items:center}.name{flex:none;font-size:32px;line-height:44px}.side .pick{flex:1 1 0;min-width:0;margin:0 0 0 14px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.plot{flex:0 0 100%;margin-top:4px;max-width:400px}.read{flex:0 0 100%}.foot{left:18px;right:18px;bottom:16px;flex-direction:column;align-items:stretch;gap:10px}.say{font-size:17px}.cap{font-size:15px}.key{font-size:14px}}
+@media(max-width:820px){main{min-height:840px}.license p{padding:0 18px;font-size:13px}.top{left:18px;right:0;top:4px;grid-template-columns:minmax(0,1fr)}.shell{justify-self:start}.pick{margin-left:-9px}.side{left:18px;right:18px;width:auto;bottom:150px;display:flex;flex-wrap:wrap;align-items:center}.name{flex:none;font-size:32px;line-height:44px}.side .pick{flex:1 1 0;min-width:0;margin:0 0 0 14px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.plot{flex:0 0 100%;margin-top:4px;max-width:400px}.read{flex:0 0 100%}.foot{left:18px;right:18px;bottom:16px;flex-direction:column;align-items:stretch;gap:10px}.say{font-size:17px}.cap{font-size:15px}.key{font-size:14px}}
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }
 /* Breadcrumb, the same on every simulation. */
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 .55em;margin:0;font-size:14px;line-height:1.3}
@@ -43,14 +43,14 @@ sub{font-size:.72em;line-height:0}
 <body>
 <main>
 <canvas tabindex="0" role="img" aria-label="The orbital in three dimensions, as a solid surface on the left and a cloud of dots on the right. Drag or use the arrow keys to turn it."></canvas>
-<span class="ax">x</span><span class="ax">y</span><span class="ax">z</span><span class="ax">x</span><span class="ax">y</span><span class="ax">z</span><p class="cap">Surface<small>there 90% of the time</small></p><p class="cap">Cloud<small>130,000 possible spots</small></p><div class="scale"></div>
-<p class="flat" hidden>3D is turned off in this browser, so only the graph is shown.</p>
+<span class="ax">x</span><span class="ax">y</span><span class="ax">z</span><span class="ax">x</span><span class="ax">y</span><span class="ax">z</span><p class="cap">90% surface</p><p class="cap">Cloud</p><div class="scale"></div>
+<p class="flat" hidden>3D is off in this browser.</p>
 <div class="top"><nav class="crumbs" aria-label="Breadcrumb"><a href="../../#teaching">Home</a><span aria-hidden="true">/</span><a href="../">Simulations</a><span aria-hidden="true">/</span><span aria-current="page">Atomic Orbitals</span></nav><h1>Atomic Orbitals</h1><div class="pick shell" role="group" aria-label="Orbital"></div></div>
 <div class="side"><p class="name" aria-live="polite"></p><div class="pick turnings" role="group" aria-label="Orientation"></div>
 <div class="plot"><svg viewBox="0 0 400 210" aria-hidden="true"></svg><input type="range" min="0" max="1000" step="1" aria-label="Distance from the nucleus"></div><p class="read" aria-live="off"></p></div>
 <div class="foot"><div><p class="say" aria-live="polite"></p><p class="key"></p></div><button type="button" class="go"></button></div>
 </main>
-<footer class="license"><p>Exact hydrogen orbitals. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p></footer>
+<footer class="license"><p>Hydrogen orbitals. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p></footer>
 <script id="orbital-model">
 // Exact hydrogen orbitals. Lengths in Bohr radii (52.918 pm); z is up. Kept free of the page so check.cjs can verify them.
 window.orbitalModel = (() => {
@@ -160,11 +160,11 @@ function aim() {     // cut open, the cut face turns toward you
 const words = ['no', 'one', 'two', 'three'], many = (k, one, more) => k ? [`${words[k]} ${k > 1 ? more : one}`] : [];
 function show() {
   const { o } = cur, parts = [...many(o.planes, 'flat plane', 'flat planes'), ...many(o.cones, 'cone', 'cones'), ...many(o.radial.length, 'sphere', 'spheres')], total = o.n - 1;
-  $('.name').innerHTML = name(o); $$('.shell button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === `${o.n},${o.l}`)); $('.go').textContent = open ? 'Close it' : 'Cut it open';
+  $('.name').innerHTML = name(o); $$('.shell button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === `${o.n},${o.l}`)); $('.go').textContent = open ? 'Close' : 'Cut open';
   const T = $('.turnings'); if (T.dataset.k !== o.shell) { T.dataset.k = o.shell; T.replaceChildren(...(o.l ? window.orbitalModel.ANG[o.l].map((a, m) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = a[0]; b.setAttribute('aria-label', o.shell + ' ' + a[0]); b.onclick = () => load(o.n, o.l, m); return b; }) : [])); } [...T.children].forEach((b, m) => b.setAttribute('aria-pressed', m === o.m));
-  const nodes = total ? `${total === 1 ? 'One node' : words[total][0].toUpperCase() + words[total].slice(1) + ' nodes'}, where the electron is never found: ${parts.join(' and ')}.` : 'No nodes, just one round cloud, densest at the nucleus.', k = o.radial.length;
-  $('.say').textContent = nodes + (k && !open && !s.off ? ` Cut it open to see the ${k > 1 ? 'spheres' : 'sphere'}.` : '');
-  $('.key').innerHTML = o.n === 1 ? '' : '<i></i>and <i class="m"></i>are opposite signs of the wave.'; s.wake();
+  const nodes = total ? `${total === 1 ? 'One node' : words[total][0].toUpperCase() + words[total].slice(1) + ' nodes'}: ${parts.join(' and ')}` : 'No nodes';
+  $('.say').textContent = nodes;
+  $('.key').innerHTML = o.n === 1 ? '' : '<i></i><i class="m"></i>opposite phases'; s.wake();
 }
 // The same orbital in 2D: how likely the electron is at each distance.
 const X0 = 11, X1 = 389, Y0 = 150, Y1 = 14, X = r => X0 + r / rmax * (X1 - X0);
@@ -172,7 +172,7 @@ function plot() {
   const { o } = cur, n = 240; let top = 0; for (let i = 0; i <= n; i++) top = Math.max(top, o.P(i / n * rmax)); const pt = r => `${X(r).toFixed(1)},${(Y0 - o.P(r) / top * (Y0 - Y1)).toFixed(1)}`, line = R => Array.from({ length: n + 1 }, (_, i) => pt(i / n * R)).join(' ');
   const span = nm(rmax), step = [20, 50, 100, 200, 500].find(v => span / v < 6), ticks = []; for (let v = 0; v <= span; v += step) ticks.push(v); const R = shown * rmax;
   $('.plot svg').innerHTML = `<path d="M${X0},${Y0} L${line(R)} L${X(R)},${Y0}Z" fill="#1a5cf0" opacity=".16"/><polyline points="${line(rmax)}" fill="none" stroke="#15181b" stroke-width="2" stroke-linejoin="round"/><path d="M${X0},${Y0}H${X1}" stroke="#9aa1a8" stroke-width="1.5"/>` + o.radial.map((r, i) => `<circle cx="${X(r)}" cy="${Y0}" r="4" fill="#fafaf8" stroke="#15181b" stroke-width="2"/>`).join('') + ticks.map(v => `<text x="${X(v / A0)}" y="${Y0 + 46}" text-anchor="middle">${v}${v + step > span ? ' pm' : ''}</text>`).join('') + `<path d="M${X(R)},${Y0}V${Y1}" stroke="#1a5cf0" stroke-width="1.5"/>`;
-  $('.read').innerHTML = `<b>${Math.round(o.within(R) * 100)}%</b> of the time, the electron is within <b>${nm(R)} pm</b> of the nucleus.`; $('input').setAttribute('aria-valuetext', `${nm(R)} picometers, ${Math.round(o.within(R) * 100)} percent`); s.wake();
+  $('.read').innerHTML = `<b>${Math.round(o.within(R) * 100)}%</b> within <b>${nm(R)} pm</b>`; $('input').setAttribute('aria-valuetext', `${nm(R)} picometers, ${Math.round(o.within(R) * 100)} percent`); s.wake();
 }
 $('input').oninput = e => { shown = e.target.value / 1000; plot(); };
 // axes, and the ring at the chosen distance
@@ -181,7 +181,7 @@ const rings = [0, 1].map(() => put(s.scene, new THREE.TorusGeometry(1, .006, 8, 
 function layout() {
   W = main.clientWidth; H = main.clientHeight; const wide = W > 820, side = $('.side'), m = main.getBoundingClientRect(), topY = $('.top').getBoundingClientRect().bottom - m.top, foot = $('.foot').getBoundingClientRect().top - m.top; if (wide) { side.style.bottom = ''; side.style.top = Math.max(topY + 10, (topY + foot - side.offsetHeight) / 2 - 10) + 'px'; } else { side.style.top = ''; side.style.bottom = H - foot + 8 + 'px'; }
   const sideTop = side.offsetTop, room = (wide ? foot : sideTop) - topY, w = wide ? W - side.offsetWidth - 72 : W; cx = w / 2; U = Math.min((room - 50) / 7.4, w / 2 / (wide ? 7.6 : 7.2)); off = w / 4 / U; cy = topY + (room - 50) / 2 + (wide ? 4 : 0); spin.position.x = off; solid.position.x = -off; $('.plot input').style.top = Y0 * $('.plot svg').clientWidth / 400 - 22 + 'px'; s.setFloor(-3.35);
-  const bar = [10, 20, 50, 100, 200, 500, 1000].filter(v => v / A0 * cur.k * U < Math.min(110, w / 5)).pop(), e = $('.scale'); e.textContent = bar + ' pm'; e.style.width = bar / A0 * cur.k * U + 'px'; const base = (wide ? foot : sideTop) - (wide ? 62 : 56); e.style.left = w / 2 - bar / A0 * cur.k * U / 2 + 'px'; e.style.top = base - 26 + 'px'; $$('.cap').forEach((c, i) => { c.style.transform = `translate(-50%,0) translate(${w * (i ? .75 : .25)}px,${base}px)`; }); s.wake();
+  const bar = [10, 20, 50, 100, 200, 500, 1000].filter(v => v / A0 * cur.k * U < Math.min(110, w / 5)).pop(), e = $('.scale'); e.textContent = bar + ' pm'; e.style.width = bar / A0 * cur.k * U + 'px'; const base = (wide ? foot : sideTop) - (wide ? 40 : 34); e.style.left = w / 2 - bar / A0 * cur.k * U / 2 + 'px'; e.style.top = base - 26 + 'px'; $$('.cap').forEach((c, i) => { c.style.transform = `translate(-50%,0) translate(${w * (i ? .75 : .25)}px,${base}px)`; }); s.wake();
 }
 function view({ camera }, w, h) {
   const D = h / (2 * U * Math.tan(camera.fov * Math.PI / 360)), lift = .1; camera.position.set(0, D * Math.sin(lift), D * Math.cos(lift)); camera.lookAt(0, 0, 0); camera.near = Math.max(.5, D - 20); camera.far = D + 40; camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h); camera.updateMatrixWorld();
