@@ -157,13 +157,12 @@ function load(n, l, m = l === 1 ? 2 : 0) {
 function aim() {     // cut open, the cut face turns toward you
   if (!open) return goalQ.copy(rest); const f = cur.nrm.clone(), up = Math.abs(f.y) > .5 ? V(0, 0, -1) : V(0, 1, 0); goalQ.setFromRotationMatrix(new THREE.Matrix4().makeBasis(up.clone().cross(f), up, f)).invert().premultiply(tq.setFromEuler(new THREE.Euler(.16, -.42, 0)));
 }
-const words = ['no', 'one', 'two', 'three'], many = (k, one, more) => k ? [`${words[k]} ${k > 1 ? more : one}`] : [];
+const count = (k, kind, shape) => k ? [`${k} ${kind} node${k > 1 ? 's' : ''} (${shape})`] : [];
 function show() {
-  const { o } = cur, parts = [...many(o.planes, 'flat plane', 'flat planes'), ...many(o.cones, 'cone', 'cones'), ...many(o.radial.length, 'sphere', 'spheres')], total = o.n - 1;
+  const { o } = cur, shape = o.planes && o.cones ? `${o.planes} planar, ${o.cones} conical` : o.cones ? 'conical' : 'planar';
   $('.name').innerHTML = name(o); $$('.shell button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === `${o.n},${o.l}`)); $('.go').textContent = open ? 'Close' : 'Cut open';
   const T = $('.turnings'); if (T.dataset.k !== o.shell) { T.dataset.k = o.shell; T.replaceChildren(...(o.l ? window.orbitalModel.ANG[o.l].map((a, m) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = a[0]; b.setAttribute('aria-label', o.shell + ' ' + a[0]); b.onclick = () => load(o.n, o.l, m); return b; }) : [])); } [...T.children].forEach((b, m) => b.setAttribute('aria-pressed', m === o.m));
-  const nodes = total ? `${total === 1 ? 'One node' : words[total][0].toUpperCase() + words[total].slice(1) + ' nodes'}: ${parts.join(' and ')}` : 'No nodes';
-  $('.say').textContent = nodes;
+  $('.say').textContent = [...count(o.l, 'angular', shape), ...count(o.radial.length, 'radial', 'spherical')].join(', ') || 'No nodes';
   $('.key').innerHTML = o.n === 1 ? '' : '<i></i><i class="m"></i>opposite phases'; s.wake();
 }
 // The same orbital in 2D: how likely the electron is at each distance.
