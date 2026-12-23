@@ -198,6 +198,7 @@ SOFTWARE.
 <ul class="wall">
 <li><a class="tile" href="simulations/build-an-atom/" data-icon="atom"><span class="tile-title">Build an Atom</span><span class="sr-only">. Add particles to make elements, isotopes, and ions.</span></a></li>
 <li><a class="tile" href="simulations/electron-configuration/" data-icon="econf"><span class="tile-title">Electron Configuration</span><span class="sr-only">. Follow electrons into shells, subshells, and orbitals.</span></a></li>
+<li><a class="tile" href="simulations/orbitals/" data-icon="orbital"><span class="tile-title">Atomic Orbitals</span><span class="sr-only">. See every orbital from 1s to 4f as a surface and as a cloud, and cut them open to find the nodes.</span></a></li>
 <li><a class="tile" href="simulations/bond-models/" data-icon="bond"><span class="tile-title">Covalent &amp; Ionic Bonds</span><span class="sr-only">. Follow electrons through bonding and ion formation.</span></a></li>
 <li><a class="tile" href="simulations/molecular-shape-polarity/" data-icon="shape"><span class="tile-title">Molecular Shape &amp; Polarity</span><span class="sr-only">. Turn molecules around and see how their dipoles add up.</span></a></li>
 <li><a class="tile" href="simulations/ideal-gas-law/" data-icon="gas"><span class="tile-title">Ideal Gas Law</span><span class="sr-only">. Explore pressure, volume, and temperature in a gas.</span></a></li>
@@ -445,6 +446,8 @@ const ribbon = (c, a, b) => {
 // Half-turns alternate: the face toward the viewer, then the inner face seen through the coil.
 const SPANS = Array.from({ length: 6 }, (_, k) => [Math.max(0, k * Math.PI - Math.PI / 2), Math.min(HT, k * Math.PI + Math.PI / 2), k % 2 === 0]).filter(([a, b]) => a < b);
 // Mechanism arrow: a curved shaft rising from the lone pair, a full head landing on the next atom.
+// One lobe of a d orbital, pointing from the nucleus toward the corner (x, y).
+const LOBE = (c, x, y) => { const at = (u, v) => [x * u - y * v, y * u + x * v]; c.moveTo(...at(4, 0)); c.bezierCurveTo(...at(18, 22), ...at(46, 25), ...at(46, 0)); c.bezierCurveTo(...at(46, -25), ...at(18, -22), ...at(4, 0)); };
 const MIRROR = [[24, -30, 11], [10, 20, 6], [40, 26, 9]];
 const MECH = p => { p.stroke(8, c => { c.moveTo(-27, -18); c.quadraticCurveTo(-6, -60, 19, -20); }); G(p, 28, -3, 31, -27, 8, -14); };
 const ICONS = {
@@ -517,6 +520,11 @@ const ICONS = {
   econf: { // one orbital box holding a spin pair
     body(p) { p.stroke(6, c => c.roundRect(-44, -47, 88, 94, 3)); G(p, -15, -36, -32, -12, -22, -12, -22, 34, -8, 34, -8, -12, 2, -12); G(p, 15, 36, 32, 12, 22, 12, 22, -34, 8, -34, 8, 12, -2, 12); },
     tint(p) { G(p, 15, 36, 32, 12, 22, 12, 22, -34, 8, -34, 8, 12, -2, 12); }
+  },
+  orbital: { // a d orbital: four lobes, opposite signs side by side
+    body(p) { [[.707, -.707], [-.707, .707], [-.707, -.707], [.707, .707]].forEach(d => p.fill(c => LOBE(c, ...d))); },
+    tint(p) { [[-.707, -.707], [.707, .707]].forEach(d => p.fill(c => LOBE(c, ...d))); },
+    cut(p) { shine(p, 23, -23, 9); shine(p, -23, -23, 9); }
   },
   bond: { // two atoms overlapping, the shared pair between them
     body(p) { D(p, -17, 0, 32); D(p, 17, 0, 32); },

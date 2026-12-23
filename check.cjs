@@ -10,7 +10,7 @@ const tutoring = fs.readFileSync(path.join(root, 'tutoring.html'), 'utf8');
 const simulationLicense = fs.readFileSync(path.join(root, 'simulations', 'LICENSE.md'), 'utf8');
 const links = [...homepage.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
 const launches = links.filter(link => link.startsWith('simulations/'));
-assert.equal(launches.length, 14);
+assert.equal(launches.length, 15);
 assert.equal((homepage.match(/<style\b/g) || []).length, 1);
 for (const html of [homepage, desktop]) {
   for (const [, attributes, contents] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
@@ -19,8 +19,8 @@ for (const html of [homepage, desktop]) {
   }
   assert(html.includes('@view-transition{navigation:auto}'), 'Preserve page transitions');
 }
-assert.equal((homepage.match(/<a class="tile"/g) || []).length, 16);
-assert.equal((homepage.match(/data-icon="[a-z]+">/g) || []).length, 21);
+assert.equal((homepage.match(/<a class="tile"/g) || []).length, 17);
+assert.equal((homepage.match(/data-icon="[a-z]+">/g) || []).length, 22);
 assert(homepage.includes('Initials.mount()') && !homepage.includes('src="initials.js"'), 'Homepage initials must ship inline');
 for (const id of ['about', 'research', 'teaching', 'for-fun', 'arrival', 'typed-description']) {
   assert(homepage.includes(`id="${id}"`), `Missing homepage section: ${id}`);
@@ -129,8 +129,27 @@ for (const mol of chirality.MOLS) {
   assert.equal(mol.groups.length, 4, mol.key);
 }
 
+// Atomic orbitals against textbook results: n − 1 nodes in all, a mean distance of (3n² − l(l + 1)) / 2 Bohr radii, known radial nodes,
+// and dots that follow the same distribution as the graph.
+const orbitals = loadModel('orbitals', 'orbital-model', 'orbitalModel');
+for (let n = 1; n <= 4; n++) for (let l = 0; l < n; l++) for (let m = 0; m < 2 * l + 1; m++) {
+  const o = orbitals.orbital(n, l, m), name = o.shell + o.sub, dots = orbitals.sample(o, 20000), mean = (3 * n * n - l * (l + 1)) / 2, far = 2 * n * n + 9 * n;
+  assert.equal(o.radial.length + o.planes + o.cones, n - 1, `${name} nodes`);
+  assert(Math.abs(o.within(far) - 1) < 1e-3, `${name} is normalized`);
+  let sum = 0; for (let i = 0; i < 4000; i++) { const r = (i + .5) * far / 4000; sum += r * o.P(r) * far / 4000; }
+  assert(Math.abs(sum / mean - 1) < 1e-3, `${name} mean distance`);
+  let dotMean = 0, dense = 0; const edge = orbitals.level(dots) ** 2;
+  for (let i = 0; i < 20000; i++) { dotMean += Math.hypot(...dots.at.slice(3 * i, 3 * i + 3)) / 20000; if (dots.dens[i] >= edge) dense++; }
+  assert(Math.abs(dotMean / mean - 1) < .02, `${name} dots`);
+  assert(Math.abs(dense / 20000 - .9) < .001, `${name} surface holds 90%`);
+  let whole = 0; for (let i = 0; i < 60; i++) for (let j = 0; j < 24; j++) { const z = -1 + (i + .5) / 30, a = (j + .5) * Math.PI / 12, q = Math.sqrt(1 - z * z); whole += (o.K * o.ang(q * Math.cos(a), q * Math.sin(a), z)) ** 2 * Math.PI / 360; }
+  assert(Math.abs(whole - 1) < .01, `${name} angular part is normalized`);
+}
+for (const [n, l, nodes] of [[2, 0, [2]], [3, 0, [(9 - 3 * Math.sqrt(3)) / 2, (9 + 3 * Math.sqrt(3)) / 2]], [3, 1, [6]], [4, 2, [12]]]) orbitals.orbital(n, l).radial.forEach((r, i) => assert(Math.abs(r - nodes[i]) < 1e-6, `${n},${l} node`));
+assert(Math.abs(orbitals.orbital(1, 0).radius(.9) * orbitals.A0 - 140.8) < .5, '1s holds 90% within 141 pm');
+
 const gasHtml = fs.readFileSync(path.join(root, 'simulations/ideal-gas-law/index.html'), 'utf8');
-for (const slug of ['ideal-gas-law', 'electron-configuration', 'build-an-atom', 'molecular-shape-polarity', 'bond-models', 'le-chatelier', 'titration', 'acid-base-strength', 'buffer', 'nuclear-decay', 'energy-diagram', 'organic-mechanisms', 'iupac-naming', 'chirality']) {
+for (const slug of ['ideal-gas-law', 'electron-configuration', 'build-an-atom', 'molecular-shape-polarity', 'bond-models', 'le-chatelier', 'titration', 'acid-base-strength', 'buffer', 'nuclear-decay', 'energy-diagram', 'organic-mechanisms', 'iupac-naming', 'chirality', 'orbitals']) {
   const html = fs.readFileSync(path.join(root, 'simulations', slug, 'index.html'), 'utf8');
   assert(!/folsom|losrios|chem[ _-]*305/i.test(html), `${slug} has institutional branding`);
   assert(html.includes('creativecommons.org/licenses/by-nc-sa/4.0/'), `${slug} must use the shared simulation license`);
@@ -387,4 +406,4 @@ new Function('module', mechPlayer.match(/<script id="rx-model">([\s\S]*?)<\/scri
 const mechBuilt = mechModule.exports.list.map(rx => rx.key);
 assert.equal(mechKeys.length, 97);
 assert.deepEqual([...mechKeys].sort(), [...mechBuilt].sort(), 'Organic mechanisms: index and player must list the same reactions');
-console.log('Release checks passed: links, homepage, atom actions, H–Ca configurations, gas-law relationships, molecular geometry/polarity, covalent/ionic bonds, Le Chatelier equilibria, the titration endpoint, acid and base strength, buffers, nuclear decay, reaction energy diagrams, organic mechanisms, IUPAC naming, and mirror-image molecules.');
+console.log('Release checks passed: links, homepage, atom actions, H–Ca configurations, gas-law relationships, molecular geometry/polarity, covalent/ionic bonds, Le Chatelier equilibria, the titration endpoint, acid and base strength, buffers, nuclear decay, reaction energy diagrams, organic mechanisms, IUPAC naming, mirror-image molecules, and atomic orbitals.');
