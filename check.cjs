@@ -10,7 +10,7 @@ const tutoring = fs.readFileSync(path.join(root, 'tutoring.html'), 'utf8');
 const simulationLicense = fs.readFileSync(path.join(root, 'simulations', 'LICENSE.md'), 'utf8');
 const links = [...homepage.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
 const launches = links.filter(link => link.startsWith('simulations/'));
-assert.equal(launches.length, 13);
+assert.equal(launches.length, 14);
 assert.equal((homepage.match(/<style\b/g) || []).length, 1);
 for (const html of [homepage, desktop]) {
   for (const [, attributes, contents] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
@@ -19,8 +19,8 @@ for (const html of [homepage, desktop]) {
   }
   assert(html.includes('@view-transition{navigation:auto}'), 'Preserve page transitions');
 }
-assert.equal((homepage.match(/<a class="tile"/g) || []).length, 15);
-assert.equal((homepage.match(/data-icon="[a-z]+">/g) || []).length, 20);
+assert.equal((homepage.match(/<a class="tile"/g) || []).length, 16);
+assert.equal((homepage.match(/data-icon="[a-z]+">/g) || []).length, 21);
 assert(homepage.includes('Initials.mount()') && !homepage.includes('src="initials.js"'), 'Homepage initials must ship inline');
 for (const id of ['about', 'research', 'teaching', 'for-fun', 'arrival', 'typed-description']) {
   assert(homepage.includes(`id="${id}"`), `Missing homepage section: ${id}`);
@@ -100,8 +100,37 @@ for (const [symbol, element] of Object.entries(electrons.ELEMENTS)) {
 }
 assert.equal(electrons.getSnapshot('Ca', 20).notation, '1s² 2s² 2p⁶ 3s² 3p⁶ 4s²');
 
+// Mirror-image molecules: R and S from the coordinates match the labels RDKit read back from each drawing, a wedge is always a bond
+// toward the viewer, and the half turn leaves only an achiral molecule fully matched.
+const chirality = loadModel('chirality', 'chirality-model', 'chiralityModel');
+const rdkit = { butanol: 'R', chfclbr: 'R', lactic: 'R', alanine: 'R', carvone: 'S', propanol: null, meso: null };
+assert.deepEqual(chirality.MOLS.map(mol => mol.key).join(), Object.keys(rdkit).join());
+for (const mol of chirality.MOLS) {
+  assert.equal(mol.draw.length, 3, mol.key);
+  // Joints: every bond touches its atoms or stops short of a letter, and no wedge, hash or line runs past the atom it starts from.
+  for (const drawing of mol.draw) for (const [, bond, stereo, path] of drawing.body.matchAll(/class='bond-(\d+)( wedge| hash)?' d='([^']+)'/g)) {
+    const [a, b] = (stereo ? [mol.bonds[bond][0] === mol.stereo.find(s => s[0] === +bond)[1] ? 1 : 0].flatMap(start => [mol.bonds[bond][start], mol.bonds[bond][1 - start]]) : mol.bonds[bond]).map(i => drawing.pts[i]), length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    for (const [x, y] of [...path.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(p => p.slice(1).map(Number))) {
+      const along = ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / length;
+      assert(along > (stereo ? -.01 : -.8) && along < length + 1, `${mol.key}: bond ${bond} sticks out`);
+    }
+  }
+  for (const [bond, atom, way] of mol.stereo) {
+    const start = mol.bonds[bond].slice(0, 2).find(end => end !== atom);
+    assert((mol.atoms[atom][3] - mol.atoms[start][3]) * way > .2, `${mol.key}: atom ${atom} is on the side its wedge or hash shows`);
+    assert(mol.draw.every(drawing => drawing.body.includes(`bond-${bond} ${way > 0 ? 'wedge' : 'hash'}'`) || drawing !== mol.draw[0]), `${mol.key}: bond ${bond} is drawn`);
+  }
+  const missed = mol.atoms.filter((atom, i) => !mol.atoms.some(other => other[0] === atom[0] && Math.hypot(...chirality.laid(mol, i).map((v, k) => v - other[k + 1])) < .05)).length;
+  assert.equal(missed === 0, !rdkit[mol.key], `${mol.key}: ${missed} atoms miss`);
+  if (!rdkit[mol.key]) continue;
+  const other = rdkit[mol.key] === 'R' ? 'S' : 'R';
+  assert.deepEqual([mol.label, chirality.hand(mol), chirality.hand(mol, true)].join(), [rdkit[mol.key], rdkit[mol.key], other].join(), mol.key);
+  assert(mol.names[0].startsWith(`(${mol.label})-`) && mol.names[1].startsWith(`(${other})-`), mol.key);
+  assert.equal(mol.groups.length, 4, mol.key);
+}
+
 const gasHtml = fs.readFileSync(path.join(root, 'simulations/ideal-gas-law/index.html'), 'utf8');
-for (const slug of ['ideal-gas-law', 'electron-configuration', 'build-an-atom', 'molecular-shape-polarity', 'bond-models', 'le-chatelier', 'titration', 'acid-base-strength', 'buffer', 'nuclear-decay', 'energy-diagram', 'organic-mechanisms', 'iupac-naming']) {
+for (const slug of ['ideal-gas-law', 'electron-configuration', 'build-an-atom', 'molecular-shape-polarity', 'bond-models', 'le-chatelier', 'titration', 'acid-base-strength', 'buffer', 'nuclear-decay', 'energy-diagram', 'organic-mechanisms', 'iupac-naming', 'chirality']) {
   const html = fs.readFileSync(path.join(root, 'simulations', slug, 'index.html'), 'utf8');
   assert(!/folsom|losrios|chem[ _-]*305/i.test(html), `${slug} has institutional branding`);
   assert(html.includes('creativecommons.org/licenses/by-nc-sa/4.0/'), `${slug} must use the shared simulation license`);
@@ -358,4 +387,4 @@ new Function('module', mechPlayer.match(/<script id="rx-model">([\s\S]*?)<\/scri
 const mechBuilt = mechModule.exports.list.map(rx => rx.key);
 assert.equal(mechKeys.length, 97);
 assert.deepEqual([...mechKeys].sort(), [...mechBuilt].sort(), 'Organic mechanisms: index and player must list the same reactions');
-console.log('Release checks passed: links, homepage, atom actions, H–Ca configurations, gas-law relationships, molecular geometry/polarity, covalent/ionic bonds, Le Chatelier equilibria, the titration endpoint, acid and base strength, buffers, nuclear decay, reaction energy diagrams, organic mechanisms, and IUPAC naming.');
+console.log('Release checks passed: links, homepage, atom actions, H–Ca configurations, gas-law relationships, molecular geometry/polarity, covalent/ionic bonds, Le Chatelier equilibria, the titration endpoint, acid and base strength, buffers, nuclear decay, reaction energy diagrams, organic mechanisms, IUPAC naming, and mirror-image molecules.');
