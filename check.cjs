@@ -10,7 +10,7 @@ const tutoring = fs.readFileSync(path.join(root, 'tutoring.html'), 'utf8');
 const simulationLicense = fs.readFileSync(path.join(root, 'simulations', 'LICENSE.md'), 'utf8');
 const links = [...homepage.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
 const launches = links.filter(link => link.startsWith('simulations/'));
-assert.equal(launches.length, 13);
+assert.equal(launches.length, 14);
 assert.equal((homepage.match(/<style\b/g) || []).length, 1);
 for (const html of [homepage, desktop]) {
   for (const [, attributes, contents] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
@@ -19,8 +19,8 @@ for (const html of [homepage, desktop]) {
   }
   assert(html.includes('@view-transition{navigation:auto}'), 'Preserve page transitions');
 }
-assert.equal((homepage.match(/<a class="tile"/g) || []).length, 15);
-assert.equal((homepage.match(/data-icon="[a-z]+">/g) || []).length, 20);
+assert.equal((homepage.match(/<a class="tile"/g) || []).length, 16);
+assert.equal((homepage.match(/data-icon="[a-z]+">/g) || []).length, 21);
 assert(homepage.includes('Initials.mount()') && !homepage.includes('src="initials.js"'), 'Homepage initials must ship inline');
 for (const id of ['about', 'research', 'teaching', 'for-fun', 'arrival', 'typed-description']) {
   assert(homepage.includes(`id="${id}"`), `Missing homepage section: ${id}`);
@@ -100,8 +100,28 @@ for (const [symbol, element] of Object.entries(electrons.ELEMENTS)) {
 }
 assert.equal(electrons.getSnapshot('Ca', 20).notation, '1s² 2s² 2p⁶ 3s² 3p⁶ 4s²');
 
+// Aufbau tree: all 108 ground states NIST lists (Atomic Spectra Database, doi.org/10.18434/T4W30F), and the rule itself for 109 to 118.
+const tree = loadModel('aufbau-tree', 'aufbau-model', 'aufbauModel');
+const nist = '1s1|1s2|He+2s1|He+2s2|He+2s22p1|He+2s22p2|He+2s22p3|He+2s22p4|He+2s22p5|He+2s22p6|Ne+3s1|Ne+3s2|Ne+3s23p1|Ne+3s23p2|Ne+3s23p3|Ne+3s23p4|Ne+3s23p5|Ne+3s23p6|Ar+4s1|Ar+4s2|Ar+3d14s2|Ar+3d24s2|Ar+3d34s2|Ar+3d54s1|Ar+3d54s2|Ar+3d64s2|Ar+3d74s2|Ar+3d84s2|Ar+3d104s1|Ar+3d104s2|Ar+3d104s24p1|Ar+3d104s24p2|Ar+3d104s24p3|Ar+3d104s24p4|Ar+3d104s24p5|Ar+3d104s24p6|Kr+5s1|Kr+5s2|Kr+4d15s2|Kr+4d25s2|Kr+4d45s1|Kr+4d55s1|Kr+4d55s2|Kr+4d75s1|Kr+4d85s1|Kr+4d10|Kr+4d105s1|Kr+4d105s2|Kr+4d105s25p1|Kr+4d105s25p2|Kr+4d105s25p3|Kr+4d105s25p4|Kr+4d105s25p5|Kr+4d105s25p6|Xe+6s1|Xe+6s2|Xe+5d16s2|Xe+4f15d16s2|Xe+4f36s2|Xe+4f46s2|Xe+4f56s2|Xe+4f66s2|Xe+4f76s2|Xe+4f75d16s2|Xe+4f96s2|Xe+4f106s2|Xe+4f116s2|Xe+4f126s2|Xe+4f136s2|Xe+4f146s2|Xe+4f145d16s2|Xe+4f145d26s2|Xe+4f145d36s2|Xe+4f145d46s2|Xe+4f145d56s2|Xe+4f145d66s2|Xe+4f145d76s2|Xe+4f145d96s1|Xe+4f145d106s1|Xe+4f145d106s2|Xe+4f145d106s26p1|Xe+4f145d106s26p2|Xe+4f145d106s26p3|Xe+4f145d106s26p4|Xe+4f145d106s26p5|Xe+4f145d106s26p6|Rn+7s1|Rn+7s2|Rn+6d17s2|Rn+6d27s2|Rn+5f26d17s2|Rn+5f36d17s2|Rn+5f46d17s2|Rn+5f67s2|Rn+5f77s2|Rn+5f76d17s2|Rn+5f97s2|Rn+5f107s2|Rn+5f117s2|Rn+5f127s2|Rn+5f137s2|Rn+5f147s2|Rn+5f147s27p1|Rn+5f146d27s2|Rn+5f146d37s2|Rn+5f146d47s2|Rn+5f146d57s2|Rn+5f146d67s2'.split('|');
+assert.equal(tree.ORDER.map(o => o.name).join(' '), '1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s 4f 5d 6p 7s 5f 6d 7p');
+assert.equal(tree.ELEMENTS.length, 118); assert.equal(nist.length, 108);
+const groundStates = {};
+nist.forEach((text, i) => {
+  const [core, outer] = text.includes('+') ? text.split('+') : ['', text], counts = { ...groundStates[core] };
+  for (const [, name, count] of outer.matchAll(/(\d[spdf])(\d{1,2}?)(?=\d[spdf]|$)/g)) counts[name] = +count;
+  const { symbol, real, rule, exception } = tree.atom(i + 1);
+  groundStates[symbol] = counts;
+  assert.deepEqual(tree.ORDER.map(o => counts[o.name] || 0).join(), Array.from(real).join(), `${symbol} ground state`);
+  assert.equal(exception, real.join() !== rule.join(), `${symbol} exception`);
+});
+for (let Z = 1; Z <= 118; Z++) {
+  const { real, rule } = tree.atom(Z);
+  assert.equal(real.reduce((a, b) => a + b), Z); assert(real.every((e, i) => e >= 0 && e <= tree.ORDER[i].holds));
+  if (Z > 108) assert.equal(real.join(), rule.join());
+}
+
 const gasHtml = fs.readFileSync(path.join(root, 'simulations/ideal-gas-law/index.html'), 'utf8');
-for (const slug of ['ideal-gas-law', 'electron-configuration', 'build-an-atom', 'molecular-shape-polarity', 'bond-models', 'le-chatelier', 'titration', 'acid-base-strength', 'buffer', 'nuclear-decay', 'energy-diagram', 'organic-mechanisms', 'iupac-naming']) {
+for (const slug of ['ideal-gas-law', 'electron-configuration', 'build-an-atom', 'molecular-shape-polarity', 'bond-models', 'le-chatelier', 'titration', 'acid-base-strength', 'buffer', 'nuclear-decay', 'energy-diagram', 'organic-mechanisms', 'iupac-naming', 'aufbau-tree']) {
   const html = fs.readFileSync(path.join(root, 'simulations', slug, 'index.html'), 'utf8');
   assert(!/folsom|losrios|chem[ _-]*305/i.test(html), `${slug} has institutional branding`);
   assert(html.includes('creativecommons.org/licenses/by-nc-sa/4.0/'), `${slug} must use the shared simulation license`);
@@ -358,4 +378,4 @@ new Function('module', mechPlayer.match(/<script id="rx-model">([\s\S]*?)<\/scri
 const mechBuilt = mechModule.exports.list.map(rx => rx.key);
 assert.equal(mechKeys.length, 97);
 assert.deepEqual([...mechKeys].sort(), [...mechBuilt].sort(), 'Organic mechanisms: index and player must list the same reactions');
-console.log('Release checks passed: links, homepage, atom actions, H–Ca configurations, gas-law relationships, molecular geometry/polarity, covalent/ionic bonds, Le Chatelier equilibria, the titration endpoint, acid and base strength, buffers, nuclear decay, reaction energy diagrams, organic mechanisms, and IUPAC naming.');
+console.log('Release checks passed: links, homepage, atom actions, H–Ca configurations, gas-law relationships, molecular geometry/polarity, covalent/ionic bonds, Le Chatelier equilibria, the titration endpoint, acid and base strength, buffers, nuclear decay, reaction energy diagrams, organic mechanisms, IUPAC naming, and the Aufbau tree.');

@@ -197,6 +197,7 @@ SOFTWARE.
 <div class="section-heading"><h2 id="teaching-title">Teaching</h2><span class="section-label">Chemistry simulations</span></div>
 <ul class="wall">
 <li><a class="tile" href="simulations/build-an-atom/" data-icon="atom"><span class="tile-title">Build an Atom</span><span class="sr-only">. Add particles to make elements, isotopes, and ions.</span></a></li>
+<li><a class="tile" href="simulations/aufbau-tree/" data-icon="fir"><span class="tile-title">Aufbau <span style="white-space:nowrap">Chemis-tree</span></span><span class="sr-only">. Light a Christmas tree one electron at a time, in filling order.</span></a></li>
 <li><a class="tile" href="simulations/electron-configuration/" data-icon="econf"><span class="tile-title">Electron Configuration</span><span class="sr-only">. Follow electrons into shells, subshells, and orbitals.</span></a></li>
 <li><a class="tile" href="simulations/bond-models/" data-icon="bond"><span class="tile-title">Covalent &amp; Ionic Bonds</span><span class="sr-only">. Follow electrons through bonding and ion formation.</span></a></li>
 <li><a class="tile" href="simulations/molecular-shape-polarity/" data-icon="shape"><span class="tile-title">Molecular Shape &amp; Polarity</span><span class="sr-only">. Turn molecules around and see how their dipoles add up.</span></a></li>
@@ -446,6 +447,11 @@ const SPANS = Array.from({ length: 6 }, (_, k) => [Math.max(0, k * Math.PI - Mat
 // Mechanism arrow: a curved shaft rising from the lone pair, a full head landing on the next atom.
 const MECH = p => { p.stroke(8, c => { c.moveTo(-27, -18); c.quadraticCurveTo(-6, -60, 19, -20); }); G(p, 28, -3, 31, -27, 8, -14); };
 const ICONS = {
+  fir: { // a Christmas tree: star, three tiers, and a string of lights
+    body(p) { G(p, 0, -36, 20, -9, 10, -9, 29, 14, 15, 14, 38, 39, -38, 39, -15, 14, -29, 14, -10, -9, -20, -9); p.fill(c => c.rect(-5, 39, 10, 10)); p.fill(c => { for (let i = 0; i < 10; i++) { const r = i % 2 ? 4.6 : 11, a = i * Math.PI / 5; c.lineTo(Math.sin(a) * r, -41 - Math.cos(a) * r); } c.closePath(); }); },
+    tint(p) { p.fill(c => { for (let i = 0; i < 10; i++) { const r = i % 2 ? 4.6 : 11, a = i * Math.PI / 5; c.lineTo(Math.sin(a) * r, -41 - Math.cos(a) * r); } c.closePath(); }); },
+    cut(p) { p.stroke(2.4, c => { c.moveTo(-14, -11); c.quadraticCurveTo(2, -8, 12, -18); }); p.stroke(2.4, c => { c.moveTo(-23, 12); c.quadraticCurveTo(4, 14, 19, 3); }); [[-4, 1, 4], [-17, 28, 5], [3, 25, 5], [21, 30, 5]].forEach(([x, y, r]) => D(p, x, y, r)); }
+  },
   dock: { // a peptide helix docked in the groove of its target protein
     deepSecond: true,
     body(p) { LOBES.forEach(([x, y, r]) => D(p, x, y, r)); },

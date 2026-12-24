@@ -8,6 +8,7 @@ A personal website and collection of interactive chemistry simulations.
 - [Chemistry Tutoring](tutoring.html) — One-on-one chemistry tutoring over Zoom, high school through college.
 - [Retro Desktop](retro-desktop.html) — A Windows-style desktop with pets, games, and trash jokes.
 - [Ideal Gas Law](simulations/ideal-gas-law/index.html) — Explore pressure, volume, temperature, and amount of gas.
+- [Aufbau Chemis-tree](simulations/aufbau-tree/index.html) — Light a Christmas tree one electron at a time, in Aufbau order, exceptions included.
 - [Electron Configuration](simulations/electron-configuration/index.html) — Build electron configurations from hydrogen through calcium.
 - [Build an Atom](simulations/build-an-atom/index.html) — Explore elements, isotopes, and ions using Bohr and Lewis views.
 - [Molecular Shape and Polarity](simulations/molecular-shape-polarity/index.html) — Explore 3D molecular shapes, lone pairs, and dipole addition.
